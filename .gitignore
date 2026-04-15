@@ -13,3 +13,11 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Environment files — never commit secrets
+**/.env
+**/.env.local
+**/.env.production
+
+# Node modules
+**/node_modules/
