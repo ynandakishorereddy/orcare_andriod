@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Pencil, Bell, Lightbulb, Shield, FileText, HelpCircle, Trash2, ChevronRight, GraduationCap, Stethoscope } from 'lucide-react-native';
@@ -35,10 +35,24 @@ export default function ProfileScreen() {
       items: [
         {
           Icon: Trash2, label: 'Log Out', sub: 'Sign out of your account', fg: Colors.rose, bg: Colors.roseLight,
-          onPress: () => Alert.alert('Log Out', 'Are you sure?', [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Log Out', style: 'destructive', onPress: logout },
-          ]),
+          onPress: () => {
+            const logoutAction = async () => {
+              await logout();
+              // navigation.reset is NOT needed because AppNavigator automatically
+              // redirects to SignIn when 'user' state becomes null.
+            };
+
+            if (Platform.OS === 'web') {
+              if (window.confirm('Are you sure you want to log out?')) {
+                logoutAction();
+              }
+            } else {
+              Alert.alert('Log Out', 'Are you sure?', [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Log Out', style: 'destructive', onPress: logoutAction },
+              ]);
+            }
+          },
         },
       ],
     },
@@ -78,7 +92,7 @@ export default function ProfileScreen() {
           ].map((s) => (
             <View key={s.lbl} style={styles.statItem}>
               <View style={[styles.statIconBox, { backgroundColor: s.fg + '15' }]}>
-                <s.Icon size={16} color={s.fg} strokeWidth={2} />
+                <s.Icon size={16} color={s.fg} strokeWidth={1.5} />
               </View>
               <Text style={[styles.statVal, { color: s.fg }]}>{s.val}</Text>
               <Text style={styles.statLbl}>{s.lbl}</Text>
@@ -100,7 +114,7 @@ export default function ProfileScreen() {
                 activeOpacity={0.7}
               >
                 <View style={[styles.menuIconBox, { backgroundColor: item.bg }]}>
-                  <item.Icon size={18} color={item.fg} strokeWidth={2} />
+                  <item.Icon size={18} color={item.fg} strokeWidth={1.5} />
                 </View>
                 <View style={styles.menuText}>
                   <Text style={[styles.menuLabel, { color: item.fg === Colors.rose ? Colors.rose : Colors.textPrimary }]}>
@@ -108,7 +122,7 @@ export default function ProfileScreen() {
                   </Text>
                   <Text style={styles.menuSub}>{item.sub}</Text>
                 </View>
-                <ChevronRight size={18} color={Colors.textMuted} strokeWidth={2} />
+                <ChevronRight size={18} color={Colors.textMuted} strokeWidth={1.5} />
               </TouchableOpacity>
             ))}
           </View>
@@ -216,3 +230,4 @@ const styles = StyleSheet.create({
 
   version: { textAlign: 'center', color: Colors.textMuted, fontSize: 11, marginTop: 16, fontFamily: 'Inter_400Regular' },
 });
+

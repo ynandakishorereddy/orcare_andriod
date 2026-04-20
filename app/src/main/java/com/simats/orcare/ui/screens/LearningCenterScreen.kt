@@ -3,8 +3,7 @@ package com.simats.orcare.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -54,62 +53,10 @@ fun LearningCenterScreen(
     GradientBackground {
         Scaffold(
             topBar = {
-                Surface(
-                    color = Color.White.copy(alpha = 0.85f),
-                    shadowElevation = 2.dp,
-                    tonalElevation = 0.dp
-                ) {
-                    TopAppBar(
-                        title = { 
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(42.dp)
-                                        .background(
-                                            Brush.linearGradient(listOf(PrimaryOrange, SecondaryOrange)),
-                                            RoundedCornerShape(14.dp)
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(16.dp))
-                                Column {
-                                    Text(
-                                        text = strings.learningCenter, 
-                                        style = MaterialTheme.typography.titleLarge.copy(
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = TextPrimary,
-                                            letterSpacing = (-0.5).sp
-                                        )
-                                    ) 
-                                    Text(
-                                        text = "Professional Oral Care Courses",
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            color = TextSecondary,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                    )
-                                }
-                            }
-                        },
-                        navigationIcon = {
-                            IconButton(onClick = { navController.popBackStack() }) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack, 
-                                    contentDescription = "Back",
-                                    tint = TextPrimary
-                                )
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-                    )
-                }
+                ORCareTopAppBar(
+                    title = strings.learningCenter,
+                    onBackClick = { navController.popBackStack() }
+                )
             },
             containerColor = Color.Transparent
         ) { paddingValues ->
@@ -135,36 +82,38 @@ fun LearningCenterScreen(
                     }
                 }
                 is com.simats.orcare.ui.viewmodel.ContentState.Success<List<LearningCategory>> -> {
-                    LazyColumn(
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(top = 24.dp, bottom = 100.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        contentPadding = PaddingValues(top = 16.dp, start = 16.dp, end = 16.dp, bottom = 100.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         // Header & Featured Section
-                        item {
-                            Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                        item(span = { GridItemSpan(2) }) {
+                            Column {
                                 Text(
                                     text = "Ready to learn?",
-                                    style = MaterialTheme.typography.displaySmall.copy(
+                                    style = MaterialTheme.typography.titleLarge.copy(
                                         fontWeight = FontWeight.ExtraBold,
                                         color = TextPrimary,
-                                        letterSpacing = (-1.5).sp
+                                        letterSpacing = (-0.5).sp
                                     )
                                 )
                                 Text(
-                                    text = "Enhance your oral hygiene with science-backed lessons.",
-                                    style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary)
+                                    text = "Science-backed hygiene lessons.",
+                                    style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
                                 )
-                                Spacer(modifier = Modifier.height(28.dp))
+                                Spacer(modifier = Modifier.height(20.dp))
                                 
                                 state.data.firstOrNull()?.modules?.firstOrNull()?.let { featuredModule ->
                                     FeaturedModuleCard(featuredModule, navController)
                                 }
                                 
-                                Spacer(modifier = Modifier.height(36.dp))
+                                Spacer(modifier = Modifier.height(28.dp))
                                 
                                 Text(
-                                    text = "Learning Categories",
+                                    text = "Categories",
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.ExtraBold,
                                         color = TextPrimary,
@@ -205,10 +154,9 @@ fun FeaturedModuleCard(featuredModule: LearningModule, navController: NavControl
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .height(220.dp)
-            .shadow(12.dp, RoundedCornerShape(32.dp))
+            .height(160.dp)
             .clickable { navController.navigate("module_detail/${featuredModule.id}") },
-        shape = RoundedCornerShape(32.dp),
+        shape = RoundedCornerShape(24.dp),
         color = Color.White
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -244,30 +192,25 @@ fun FeaturedModuleCard(featuredModule: LearningModule, navController: NavControl
                         color = Color.White.copy(alpha = 0.2f),
                         shape = RoundedCornerShape(50)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Rounded.Star, null, tint = Color.White, modifier = Modifier.size(14.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "FEATURED LESSON", 
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                    letterSpacing = 1.sp
-                                ), 
-                                color = Color.White
-                            )
-                        }
+                        Text(
+                            text = "FEATURED", 
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 1.sp
+                            ), 
+                            color = Color.White
+                        )
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = featuredModule.title,
-                        style = MaterialTheme.typography.headlineSmall.copy(
+                        style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.ExtraBold,
                             color = Color.White,
-                            lineHeight = 32.sp
-                        )
+                            lineHeight = 28.sp
+                        ),
+                        maxLines = 2
                     )
                 }
                 
@@ -305,24 +248,24 @@ fun LearningCategoryListItem(category: LearningCategory, navController: NavContr
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 6.dp)
-            .shadow(4.dp, RoundedCornerShape(24.dp))
             .clickable { navController.navigate("category_detail/${category.id}") },
-        shape = RoundedCornerShape(24.dp),
-        color = Color.White
+        shape = RoundedCornerShape(20.dp),
+        color = Color.White.copy(alpha = 0.9f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.5f))
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(64.dp)
+                    .size(52.dp)
                     .background(
                         PrimaryOrange.copy(alpha = 0.08f),
-                        RoundedCornerShape(20.dp)
+                        CircleShape
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -330,43 +273,32 @@ fun LearningCategoryListItem(category: LearningCategory, navController: NavContr
                     imageVector = category.icon,
                     contentDescription = null,
                     tint = PrimaryOrange,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(28.dp)
                 )
             }
             
-            Spacer(modifier = Modifier.width(20.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = category.title,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        color = TextPrimary,
-                    )
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "${category.modules.size} Professional Modules",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        color = TextSecondary,
-                        fontWeight = FontWeight.Bold
-                    )
-                )
-            }
+            Text(
+                text = category.title,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.ExtraBold,
+                    color = TextPrimary,
+                    textAlign = TextAlign.Center
+                ),
+                maxLines = 2,
+                minLines = 2
+            )
             
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .background(PrimaryOrange.copy(alpha = 0.1f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
-                    contentDescription = null,
-                    tint = PrimaryOrange,
-                    modifier = Modifier.size(12.dp)
+            Spacer(modifier = Modifier.height(6.dp))
+            
+            Text(
+                text = "${category.modules.size} Modules",
+                style = MaterialTheme.typography.labelSmall.copy(
+                    color = TextSecondary,
+                    fontWeight = FontWeight.Bold
                 )
-            }
+            )
         }
     }
 }

@@ -12,7 +12,7 @@ import { RootStackParamList } from '../navigation/AppNavigator';
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 // Maps Android's Material icon choices → Lucide equivalents
-const CategoryIcon: Record<string, React.ComponentType<{ size: number; color: string; strokeWidth: number }>> = {
+const CategoryIcon: Record<string, any> = {
   daily_hygiene:       Sparkles,       // CleaningServices → Sparkles
   prevention_tools:   Wrench,          // Build → Wrench
   common_conditions:  AlertTriangle,   // Warning → AlertTriangle
@@ -34,7 +34,7 @@ export default function LearningCenterScreen() {
           <Text style={styles.subtitle}>{learningCategories.length} categories · {totalModules} modules</Text>
         </View>
         <View style={styles.headerBadge}>
-          <BookOpen size={22} color={Colors.primary} strokeWidth={2} />
+          <BookOpen size={22} color={Colors.primary} strokeWidth={1.5} />
         </View>
       </View>
 
@@ -72,7 +72,7 @@ export default function LearningCenterScreen() {
               {/* Colored top band */}
               <View style={[styles.cardBand, { backgroundColor: item.bgColor }]}>
                 <View style={[styles.cardIconBox, { backgroundColor: item.color + '25' }]}>
-                  <Icon size={26} color={item.color} strokeWidth={1.75} />
+                  <Icon size={26} color={item.color} strokeWidth={1.5} />
                 </View>
                 <View style={[styles.moduleBadge, { backgroundColor: item.color + '20' }]}>
                   <Text style={[styles.moduleBadgeText, { color: item.color }]}>{item.modules.length} modules</Text>
@@ -192,3 +192,4 @@ const styles = StyleSheet.create({
   cardCTA: { fontSize: 11, fontFamily: 'Inter_700Bold' },
   cardArrow: { fontSize: 14, fontFamily: 'Inter_700Bold' },
 });
+

@@ -67,9 +67,6 @@ fun SignUpScreen(navController: NavController) {
     LaunchedEffect(Unit) {
         delay(100)
         showContent = true
-        if (userPreferences.authToken.first() != null) {
-            navController.navigate("home") { popUpTo(0) { inclusive = true } }
-        }
     }
     
     LaunchedEffect(registerState) {

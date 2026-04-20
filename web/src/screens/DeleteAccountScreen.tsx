@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity, TextInput, Alert, ScrollView,
+  View, Text, StyleSheet, TouchableOpacity, TextInput, Alert, ScrollView, Platform,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ArrowLeft } from 'lucide-react-native';
@@ -41,7 +41,7 @@ export default function DeleteAccountScreen({ navigation }: Props) {
     if (step === 'success') {
       const timer = setTimeout(() => {
         resetStates();
-        navigation.reset({ index: 0, routes: [{ name: 'SignIn' }] });
+        // navigation.reset is handled by AuthContext setUser(null) trigger in AppNavigator
       }, 2500);
       return () => clearTimeout(timer);
     }
@@ -57,7 +57,23 @@ export default function DeleteAccountScreen({ navigation }: Props) {
       setErrorMsg('Password is required');
       return;
     }
-    requestDeleteOtp(email.trim(), password);
+
+    const deleteAction = () => requestDeleteOtp(email.trim(), password);
+
+    if (Platform.OS === 'web') {
+      if (window.confirm("Delete Account?\nYou can't undo this action. Are you sure you want to proceed?")) {
+        deleteAction();
+      }
+    } else {
+      Alert.alert(
+        "Delete Account?",
+        "You can't undo this action. Are you sure you want to proceed?",
+        [
+          { text: "NO", style: "cancel" },
+          { text: "YES", onPress: deleteAction }
+        ]
+      );
+    }
   }
 
   function handleConfirm() {
@@ -83,7 +99,7 @@ export default function DeleteAccountScreen({ navigation }: Props) {
               else navigation.goBack();
             }}
           >
-            <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+            <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
           </TouchableOpacity>
         )}
         <View style={styles.headerCenter}>
@@ -341,3 +357,4 @@ const styles = StyleSheet.create({
   },
   successText: { fontSize: 14, color: Colors.textSecondary, textAlign: 'center', lineHeight: 22 },
 });
+

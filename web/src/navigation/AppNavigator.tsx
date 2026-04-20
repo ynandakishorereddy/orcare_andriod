@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { Colors } from '../theme/colors';
 
 import SplashScreen from '../screens/SplashScreen';
+import LanguageSelectionScreen from '../screens/LanguageSelectionScreen';
 import SignInScreen from '../screens/SignInScreen';
 import SignUpScreen from '../screens/SignUpScreen';
 import OtpVerificationScreen from '../screens/OtpVerificationScreen';
@@ -34,6 +35,7 @@ import DeleteAccountScreen from '../screens/DeleteAccountScreen';
 
 export type RootStackParamList = {
   Splash: undefined;
+  LanguageSelection: undefined;
   SignIn: undefined;
   SignUp: undefined;
   OtpVerification: { email: string; type: 'register' | 'forgot' };
@@ -72,7 +74,7 @@ function TabIcon({
   label,
   focused,
 }: {
-  Icon: React.ComponentType<{ size: number; color: string; strokeWidth: number }>;
+  Icon: any;
   label: string;
   focused: boolean;
 }) {
@@ -153,7 +155,7 @@ function MainTabs() {
 }
 
 export default function AppNavigator() {
-  const { isLoading } = useAuth();
+  const { user, isLoading, onboardingCompleted } = useAuth();
 
   if (isLoading) {
     return (
@@ -169,27 +171,41 @@ export default function AppNavigator() {
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false, animation: 'none' }} initialRouteName="Splash">
+        {/* Splash is the shared entry point */}
         <Stack.Screen name="Splash" component={SplashScreen} />
-        <Stack.Screen name="SignIn" component={SignInScreen} />
-        <Stack.Screen name="SignUp" component={SignUpScreen} />
-        <Stack.Screen name="OtpVerification" component={OtpVerificationScreen} />
-        <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
-        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-        <Stack.Screen name="MainTabs" component={MainTabs} />
-        <Stack.Screen name="SymptomChecker" component={SymptomCheckerScreen} />
-        <Stack.Screen name="SymptomDetail" component={SymptomDetailScreen} />
-        <Stack.Screen name="Chatbot" component={ChatbotScreen} />
-        <Stack.Screen name="DiseaseDetail" component={DiseaseDetailScreen} />
-        <Stack.Screen name="LearningCategory" component={LearningCategoryScreen} />
-        <Stack.Screen name="ModuleDetail" component={ModuleDetailScreen} />
-        <Stack.Screen name="Reminders" component={RemindersScreen} />
-        <Stack.Screen name="DailyTips" component={DailyTipsScreen} />
-        <Stack.Screen name="EditProfile" component={EditProfileScreen} />
-        <Stack.Screen name="HelpFeedback" component={HelpFeedbackScreen} />
-        <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
-        <Stack.Screen name="PrivacySecurity" component={PrivacySecurityScreen} />
-        <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
-        <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
+
+        {user ? (
+          /* Private Stack - Only accessible after Sign In */
+          <Stack.Group>
+            {!onboardingCompleted && (
+              <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+            )}
+            <Stack.Screen name="MainTabs" component={MainTabs} />
+            <Stack.Screen name="SymptomChecker" component={SymptomCheckerScreen} />
+            <Stack.Screen name="SymptomDetail" component={SymptomDetailScreen} />
+            <Stack.Screen name="Chatbot" component={ChatbotScreen} />
+            <Stack.Screen name="DiseaseDetail" component={DiseaseDetailScreen} />
+            <Stack.Screen name="LearningCategory" component={LearningCategoryScreen} />
+            <Stack.Screen name="ModuleDetail" component={ModuleDetailScreen} />
+            <Stack.Screen name="Reminders" component={RemindersScreen} />
+            <Stack.Screen name="DailyTips" component={DailyTipsScreen} />
+            <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+            <Stack.Screen name="HelpFeedback" component={HelpFeedbackScreen} />
+            <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
+            <Stack.Screen name="PrivacySecurity" component={PrivacySecurityScreen} />
+            <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
+          </Stack.Group>
+        ) : (
+          /* Public Stack - Sign In Mandatory */
+          <Stack.Group>
+            <Stack.Screen name="SignIn" component={SignInScreen} />
+            <Stack.Screen name="SignUp" component={SignUpScreen} />
+            <Stack.Screen name="LanguageSelection" component={LanguageSelectionScreen} />
+            <Stack.Screen name="OtpVerification" component={OtpVerificationScreen} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+            <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
+          </Stack.Group>
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -58,14 +58,14 @@ export default function ResetPasswordScreen({ navigation, route }: Props) {
       >
         {/* Back */}
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
         </TouchableOpacity>
 
         {/* Hero */}
         <View style={styles.hero}>
           <View style={styles.iconRing}>
             <View style={styles.iconBox}>
-              <Lock size={40} color={Colors.textInverse} strokeWidth={1.75} />
+              <Lock size={40} color={Colors.textInverse} strokeWidth={1.5} />
             </View>
           </View>
           <Text style={styles.title}>Create New Password</Text>
@@ -81,7 +81,7 @@ export default function ResetPasswordScreen({ navigation, route }: Props) {
         <View style={styles.card}>
           {/* Password strength hint */}
           <View style={styles.hintBox}>
-            <Info size={16} color={Colors.primary} strokeWidth={2} />
+            <Info size={16} color={Colors.primary} strokeWidth={1.5} />
             <Text style={styles.hintText}>
               Use at least 6 characters with a mix of letters, numbers, and symbols.
             </Text>
@@ -91,7 +91,7 @@ export default function ResetPasswordScreen({ navigation, route }: Props) {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>New Password</Text>
             <View style={[styles.inputWrap, focused('password') && styles.inputWrapFocused]}>
-              <Lock size={16} color={Colors.textMuted} strokeWidth={1.75} />
+              <Lock size={16} color={Colors.textMuted} strokeWidth={1.5} />
               <TextInput
                 style={[styles.input, { flex: 1 }]}
                 placeholder="Minimum 6 characters"
@@ -103,7 +103,7 @@ export default function ResetPasswordScreen({ navigation, route }: Props) {
                 onBlur={() => setFocusedField(null)}
               />
               <TouchableOpacity onPress={() => setShowPass(!showPass)} style={styles.eyeBtn}>
-                {showPass ? <EyeOff size={18} color={Colors.textMuted} strokeWidth={2} /> : <Eye size={18} color={Colors.textMuted} strokeWidth={2} />}
+                {showPass ? <EyeOff size={18} color={Colors.textMuted} strokeWidth={1.5} /> : <Eye size={18} color={Colors.textMuted} strokeWidth={1.5} />}
               </TouchableOpacity>
             </View>
           </View>
@@ -112,7 +112,7 @@ export default function ResetPasswordScreen({ navigation, route }: Props) {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Confirm New Password</Text>
             <View style={[styles.inputWrap, focused('confirm') && styles.inputWrapFocused]}>
-              <CheckCircle size={16} color={Colors.textMuted} strokeWidth={1.75} />
+              <CheckCircle size={16} color={Colors.textMuted} strokeWidth={1.5} />
               <TextInput
                 style={styles.input}
                 placeholder="Re-enter new password"
@@ -268,3 +268,4 @@ const styles = StyleSheet.create({
   btnDisabled: { opacity: 0.7 },
   submitBtnText: { color: Colors.textInverse, fontSize: 16, fontWeight: '800' },
 });
+

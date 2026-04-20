@@ -16,7 +16,7 @@ export default function DiseaseDetailScreen({ navigation, route }: Props) {
     return (
       <View style={styles.container}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
         </TouchableOpacity>
         <View style={styles.emptyState}>
           <Text style={styles.emptyEmoji}>🔬</Text>
@@ -34,7 +34,7 @@ export default function DiseaseDetailScreen({ navigation, route }: Props) {
           style={[styles.backBtn, { backgroundColor: disease.color + '20' }]}
           onPress={() => navigation.goBack()}
         >
-          <ArrowLeft size={20} color={disease.color} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={disease.color} strokeWidth={1.5} />
         </TouchableOpacity>
 
         <View style={styles.heroContent}>
@@ -243,3 +243,4 @@ const styles = StyleSheet.create({
   emptyEmoji: { fontSize: 56 },
   emptyText: { fontSize: 16, color: Colors.textSecondary },
 });
+

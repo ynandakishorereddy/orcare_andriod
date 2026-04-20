@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ActivityIndicator, KeyboardAvoidingView, ScrollView, Alert,
+  ActivityIndicator, KeyboardAvoidingView, ScrollView, Alert, Platform,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react-native';
@@ -21,16 +21,24 @@ export default function SignInScreen({ navigation }: Props) {
   useEffect(() => {
     if (loginState.status === 'success') {
       resetStates();
-      navigation.replace('MainTabs');
+      // AppNavigator handles routing based on user context population
     } else if (loginState.status === 'error') {
-      Alert.alert('Login Failed', loginState.message);
+      if (Platform.OS === 'web') {
+        window.alert('Login Failed: ' + loginState.message);
+      } else {
+        Alert.alert('Login Failed', loginState.message);
+      }
       resetStates();
     }
   }, [loginState.status]);
 
   function handleLogin() {
     if (!email.trim() || !password) {
-      Alert.alert('Error', 'Please enter email and password');
+      if (Platform.OS === 'web') {
+        window.alert('Please enter email and password');
+      } else {
+        Alert.alert('Error', 'Please enter email and password');
+      }
       return;
     }
     login(email.trim().toLowerCase(), password);
@@ -63,7 +71,7 @@ export default function SignInScreen({ navigation }: Props) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Email Address</Text>
               <View style={[styles.inputWrap, focusedField === 'email' && styles.inputWrapFocused]}>
-                <Mail size={16} color={focusedField === 'email' ? Colors.primary : Colors.textMuted} strokeWidth={2} />
+                <Mail size={16} color={focusedField === 'email' ? Colors.primary : Colors.textMuted} strokeWidth={1.5} />
                 <TextInput
                   style={styles.input}
                   placeholder="you@example.com"
@@ -82,7 +90,7 @@ export default function SignInScreen({ navigation }: Props) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Password</Text>
               <View style={[styles.inputWrap, focusedField === 'password' && styles.inputWrapFocused]}>
-                <Lock size={16} color={focusedField === 'password' ? Colors.primary : Colors.textMuted} strokeWidth={2} />
+                <Lock size={16} color={focusedField === 'password' ? Colors.primary : Colors.textMuted} strokeWidth={1.5} />
                 <TextInput
                   style={[styles.input, { flex: 1 }]}
                   placeholder="Enter your password"
@@ -96,8 +104,8 @@ export default function SignInScreen({ navigation }: Props) {
                 />
                 <TouchableOpacity onPress={() => setShowPass(!showPass)} style={styles.eyeBtn}>
                   {showPass
-                    ? <EyeOff size={18} color={Colors.textMuted} strokeWidth={2} />
-                    : <Eye size={18} color={Colors.textMuted} strokeWidth={2} />
+                    ? <EyeOff size={18} color={Colors.textMuted} strokeWidth={1.5} />
+                    : <Eye size={18} color={Colors.textMuted} strokeWidth={1.5} />
                   }
                 </TouchableOpacity>
               </View>
@@ -224,7 +232,7 @@ const styles = StyleSheet.create({
     padding: 15,
     alignItems: 'center',
     marginTop: 4,
-    shadowColor: Colors.shadow,
+    shadowColor: Colors.shadowNeutral,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 1,
     shadowRadius: 12,
@@ -248,3 +256,4 @@ const styles = StyleSheet.create({
 
   footer: { textAlign: 'center', color: Colors.textMuted, fontSize: 11, marginTop: 24, fontFamily: 'Inter_400Regular' },
 });
+

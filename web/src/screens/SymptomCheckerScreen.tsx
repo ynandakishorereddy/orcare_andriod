@@ -23,7 +23,7 @@ export default function SymptomCheckerScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
         </TouchableOpacity>
         <View style={styles.headerText}>
           <Text style={styles.title}>Symptom Checker</Text>
@@ -55,7 +55,7 @@ export default function SymptomCheckerScreen() {
 
       <FlatList
         data={filtered}
-        numColumns={2}
+        numColumns={3}
         keyExtractor={(item) => item.title}
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.list}
@@ -72,16 +72,7 @@ export default function SymptomCheckerScreen() {
             </View>
 
             {/* Name — below icon */}
-            <Text style={[styles.name, { color: item.color }]}>{item.title}</Text>
-
-            {/* Divider */}
-            <View style={[styles.divider, { backgroundColor: item.color + '25' }]} />
-
-            {/* CTA */}
-            <View style={styles.cta}>
-              <Text style={[styles.ctaText, { color: item.color }]}>View Info</Text>
-              <Text style={[styles.ctaArrow, { color: item.color }]}>→</Text>
-            </View>
+            <Text style={[styles.name, { color: Colors.textPrimary }]}>{item.title}</Text>
           </TouchableOpacity>
         )}
         ListEmptyComponent={
@@ -155,8 +146,8 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, fontSize: 14, color: Colors.textPrimary },
   clearBtn: { color: Colors.textMuted, fontSize: 16, fontWeight: '600' },
 
-  list: { padding: 16, gap: 12, paddingBottom: 24 },
-  row: { gap: 12 },
+  list: { padding: 12, gap: 8, paddingBottom: 24 },
+  row: { gap: 8 },
 
   card: {
     flex: 1,
@@ -185,7 +176,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 16,
+    marginTop: 4,
+    color: Colors.textPrimary,
   },
 
   divider: {
@@ -207,3 +200,4 @@ const styles = StyleSheet.create({
   emptyText: { fontSize: 14, color: Colors.textSecondary },
   clearSearch: { fontSize: 13, color: Colors.primary, fontWeight: '700' },
 });
+

@@ -28,13 +28,12 @@ export default function OtpVerificationScreen({ navigation, route }: Props) {
   useEffect(() => {
     if (otpState.status === 'success') {
       resetStates();
-      if (type === 'register') {
-        navigation.replace('Onboarding');
-      } else if (type === 'forgot') {
+      if (type === 'forgot') {
         navigation.replace('ResetPassword', { email, otp: otp.join('') });
-      } else {
-        navigation.replace('SignIn');
       }
+      // Note: For 'register' and 'login' types, the verifyOtp function populates `user` and `token`
+      // in the AuthContext. This immediately unmounts this public screen and mounts the Private Stack,
+      // which auto-routes to Onboarding (if incomplete) or MainTabs via AppNavigator.
     } else if (otpState.status === 'error') {
       Alert.alert('Error', otpState.message);
       resetStates();
@@ -79,7 +78,7 @@ export default function OtpVerificationScreen({ navigation, route }: Props) {
     <View style={styles.container}>
       {/* Back */}
       <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-        <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+        <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
       </TouchableOpacity>
 
       {/* Hero */}
@@ -288,3 +287,4 @@ const styles = StyleSheet.create({
   infoIcon: { fontSize: 16 },
   infoText: { flex: 1, fontSize: 12, color: Colors.primary, lineHeight: 18, fontWeight: '500' },
 });
+

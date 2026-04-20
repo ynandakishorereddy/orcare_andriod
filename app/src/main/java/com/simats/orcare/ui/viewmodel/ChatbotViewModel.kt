@@ -1,10 +1,14 @@
 package com.simats.orcare.ui.viewmodel
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.simats.orcare.data.ChatMessage
 import com.simats.orcare.data.api.RetrofitClient
+import com.simats.orcare.data.model.ChatBotRequest
+import com.simats.orcare.data.model.GeminiContent
+import com.simats.orcare.data.model.GeminiPart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,14 +25,18 @@ class ChatbotViewModel(application: Application) : AndroidViewModel(application)
     private val _generatingMessage = MutableStateFlow<String?>(null)
     val generatingMessage: StateFlow<String?> = _generatingMessage.asStateFlow()
 
-    // Conversation history sent to backend on every request
-    private val history = mutableListOf<Map<String, Any>>()
+    // Full conversation history for Gemini (backend format)
+    private val history = mutableListOf<GeminiContent>()
+
+    private var currentSessionId: String = ""
 
     init { startNewSession() }
 
     fun startNewSession() {
+        currentSessionId = "session-${System.currentTimeMillis()}-${java.util.UUID.randomUUID().toString().substring(0, 8)}"
         _messages.value = emptyList()
         history.clear()
+        // Note: System prompt is handled by backend systemInstruction
     }
 
     fun sendMessage(text: String) {
@@ -55,42 +63,49 @@ class ChatbotViewModel(application: Application) : AndroidViewModel(application)
     private suspend fun processResponse(query: String) {
         _generatingMessage.value = "..."
         try {
-            val responseText = withContext(Dispatchers.IO) { callBackend(query) }
+            val response = withContext(Dispatchers.IO) {
+                val api = RetrofitClient.getInstance()
+                val request = ChatBotRequest(
+                    message = query,
+                    history = history.toList(),
+                    sessionId = currentSessionId
+                )
+                api.askChatbot(request)
+            }
 
-            if (!responseText.isNullOrBlank()) {
-                // Update history with the user turn and model response
-                history.add(mapOf("role" to "user", "parts" to listOf(mapOf("text" to query))))
-                history.add(mapOf("role" to "model", "parts" to listOf(mapOf("text" to responseText))))
+            if (response.isSuccessful && response.body() != null) {
+                val responseText = response.body()?.text ?: ""
+                
+                // Add to history for subsequent turns
+                history.add(GeminiContent(role = "user", parts = listOf(GeminiPart(query))))
+                history.add(GeminiContent(role = "model", parts = listOf(GeminiPart(responseText))))
+                
                 addMessageLocally(responseText.trim(), isFromUser = false)
             } else {
+                val errorBody = response.errorBody()?.string()
+                Log.e("ChatbotVM", "API Error: $errorBody")
                 addMessageLocally("I couldn't generate a response. Please try again.", false)
             }
         } catch (e: Exception) {
+            Log.e("ChatbotVM", "Communication error", e)
             addMessageLocally(friendlyError(e), false)
         } finally {
             _generatingMessage.value = null
         }
     }
 
-    private suspend fun callBackend(message: String): String? {
-        val request: Map<String, Any> = mapOf("message" to message, "history" to history)
-        val response = RetrofitClient.getInstance().askChatbot(request)
-        if (response.isSuccessful) {
-            return response.body()?.get("text") as? String
-        }
-        throw Exception("HTTP ${response.code()}: ${response.errorBody()?.string()}")
-    }
-
     private fun friendlyError(e: Exception): String {
         val msg = e.message ?: ""
+        Log.e("ChatbotVM", "Error: $msg", e)
         return when {
-            e is UnknownHostException -> "No internet connection. Please check your Wi-Fi or mobile data."
-            msg.contains("401") || msg.contains("403") -> "Authentication error. Please log in again."
-            msg.contains("429") -> "Too many requests. Please try again later."
-            msg.contains("500") -> "Server error. Please try again in a moment."
+            e is UnknownHostException -> "📡 No internet connection. Please check your network."
+            msg.contains("400") -> "⚠️ Invalid request. (400)"
+            msg.contains("401") || msg.contains("403") -> "⚠️ Authentication issue. Please log in again."
+            msg.contains("429") -> "⚠️ Rate limit reached. Please wait a bit."
+            msg.contains("500") -> "⚠️ Server error. We're working on it."
             msg.contains("connect", ignoreCase = true) ||
-            msg.contains("timeout", ignoreCase = true) -> "Connection timed out. Check your internet."
-            else -> "Something went wrong. Please try again."
+            msg.contains("timeout", ignoreCase = true) -> "📡 Connection timed out. Check your internet."
+            else -> "⚠️ AI Assistant error: ${e.javaClass.simpleName}"
         }
     }
 }

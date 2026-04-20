@@ -85,7 +85,7 @@ export default function RemindersScreen({ navigation }: Props) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
         </TouchableOpacity>
         <View style={styles.headerText}>
           <Text style={styles.title}>Reminders</Text>
@@ -407,3 +407,4 @@ const styles = StyleSheet.create({
   },
   modalSaveText: { color: Colors.textInverse, fontWeight: '800', fontSize: 15 },
 });
+

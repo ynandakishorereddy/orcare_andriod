@@ -74,7 +74,7 @@ export default function HelpFeedbackScreen({ navigation }: Props) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
         </TouchableOpacity>
         <View style={styles.headerText}>
           <Text style={styles.title}>Help & Feedback</Text>
@@ -91,7 +91,7 @@ export default function HelpFeedbackScreen({ navigation }: Props) {
         <View style={styles.hero}>
           <View style={styles.heroIconRing}>
             <View style={styles.heroIconBox}>
-              <MessageCircle size={34} color={Colors.textInverse} strokeWidth={1.75} />
+              <MessageCircle size={34} color={Colors.textInverse} strokeWidth={1.5} />
             </View>
           </View>
           <Text style={styles.heroTitle}>How can we help?</Text>
@@ -111,8 +111,8 @@ export default function HelpFeedbackScreen({ navigation }: Props) {
               <View style={styles.faqRow}>
                 <Text style={styles.faqQ}>{faq.q}</Text>
                 {expandedFaq === i
-                  ? <ChevronUp size={14} color={Colors.textMuted} strokeWidth={2} />
-                  : <ChevronDown size={14} color={Colors.textMuted} strokeWidth={2} />}
+                  ? <ChevronUp size={14} color={Colors.textMuted} strokeWidth={1.5} />
+                  : <ChevronDown size={14} color={Colors.textMuted} strokeWidth={1.5} />}
               </View>
               {expandedFaq === i && (
                 <Text style={styles.faqA}>{faq.a}</Text>
@@ -143,7 +143,7 @@ export default function HelpFeedbackScreen({ navigation }: Props) {
           {/* Sender info (read only) */}
           {user && (
             <View style={styles.senderBox}>
-              <User size={20} color={Colors.primary} strokeWidth={2} />
+              <User size={20} color={Colors.primary} strokeWidth={1.5} />
               <View>
                 <Text style={styles.senderName}>{user.name}</Text>
                 <Text style={styles.senderEmail}>{user.email}</Text>
@@ -179,14 +179,14 @@ export default function HelpFeedbackScreen({ navigation }: Props) {
             {loading ? (
               <ActivityIndicator color={Colors.textInverse} />
             ) : (
-              <><Send size={16} color={Colors.textInverse} strokeWidth={2} style={{ marginRight: 8 }} /><Text style={styles.submitBtnText}>Send Feedback</Text></>
+              <><Send size={16} color={Colors.textInverse} strokeWidth={1.5} style={{ marginRight: 8 }} /><Text style={styles.submitBtnText}>Send Feedback</Text></>
             )}
           </TouchableOpacity>
         </View>
 
         {/* Contact note */}
         <View style={styles.noteBox}>
-          <Info size={16} color={Colors.primary} strokeWidth={2} />
+          <Info size={16} color={Colors.primary} strokeWidth={1.5} />
           <Text style={styles.noteText}>
             For urgent issues, responses are typically within 24–48 hours.
           </Text>
@@ -353,3 +353,4 @@ const styles = StyleSheet.create({
   noteIcon: { fontSize: 16 },
   noteText: { flex: 1, fontSize: 12, color: Colors.primary, lineHeight: 18, fontWeight: '500' },
 });
+

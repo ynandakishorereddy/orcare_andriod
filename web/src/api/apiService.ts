@@ -108,8 +108,13 @@ export interface ChatTurn {
 
 export async function sendGeminiMessage(
   history: ChatTurn[],
-  newMessage: string
+  newMessage: string,
+  sessionId: string = 'default-session'
 ): Promise<string> {
-  const res = await api.post('/api/chat/chat', { message: newMessage, history });
+  const res = await api.post('/api/chat/chat', { 
+    message: newMessage, 
+    sessionId,
+    history 
+  });
   return res.data.text;
 }

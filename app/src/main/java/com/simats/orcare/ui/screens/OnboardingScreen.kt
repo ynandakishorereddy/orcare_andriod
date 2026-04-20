@@ -77,7 +77,7 @@ fun OnboardingScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
     
     suspend fun getNextDestination(): String {
-        return if (userPreferences.authToken.first() != null) "home" else "sign_in"
+        return "home"
     }
 
     GradientBackground {

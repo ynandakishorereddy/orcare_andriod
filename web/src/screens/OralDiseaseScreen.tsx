@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
-  Droplets, AlertTriangle, Wind, Microscope, Zap, Flame,
+  Droplets, AlertTriangle, Wind, Microscope, Zap, Flame, Sparkles,
   Wand2, ChevronRight,
 } from 'lucide-react-native';
 import { Colors } from '../theme/colors';
@@ -13,7 +13,7 @@ import { RootStackParamList } from '../navigation/AppNavigator';
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 // Maps Android's Material icon choices → Lucide equivalents
-const DiseaseIcon: Record<string, React.ComponentType<{ size: number; color: string; strokeWidth: number }>> = {
+const DiseaseIcon: Record<string, any> = {
   gingivitis:    Droplets,
   cavities:      AlertTriangle,
   bad_breath:    Wind,
@@ -34,7 +34,7 @@ export default function OralDiseaseScreen() {
           <Text style={styles.subtitle}>{diseases.length} conditions documented</Text>
         </View>
         <View style={styles.headerBadge}>
-          <Wand2 size={22} color={Colors.primary} strokeWidth={2} />
+          <Wand2 size={22} color={Colors.primary} strokeWidth={1.5} />
         </View>
       </View>
 
@@ -46,7 +46,7 @@ export default function OralDiseaseScreen() {
         ListHeaderComponent={
           <View style={styles.banner}>
             <View style={styles.bannerIcon}>
-              <AlertTriangle size={24} color={Colors.amber} strokeWidth={2} />
+              <AlertTriangle size={24} color={Colors.amber} strokeWidth={1.5} />
             </View>
             <View style={styles.bannerText}>
               <Text style={styles.bannerTitle}>Early Detection Saves Teeth</Text>
@@ -64,7 +64,7 @@ export default function OralDiseaseScreen() {
             >
               <View style={styles.cardTop}>
                 <View style={[styles.iconBox, { backgroundColor: item.bgColor }]}>
-                  <Icon size={28} color={item.color} strokeWidth={1.75} />
+                  <Icon size={28} color={item.color} strokeWidth={1.5} />
                 </View>
                 <View style={styles.cardTitle}>
                   <Text style={[styles.diseaseName, { color: item.color }]}>{item.name}</Text>
@@ -76,7 +76,7 @@ export default function OralDiseaseScreen() {
                   </View>
                 </View>
                 <View style={[styles.arrowBox, { backgroundColor: item.bgColor }]}>
-                  <ChevronRight size={18} color={item.color} strokeWidth={2.5} />
+                  <ChevronRight size={18} color={item.color} strokeWidth={1.5} />
                 </View>
               </View>
 
@@ -214,3 +214,4 @@ const styles = StyleSheet.create({
   },
   footerCTA: { fontSize: 12, fontFamily: 'Inter_700Bold' },
 });
+

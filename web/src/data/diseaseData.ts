@@ -16,8 +16,8 @@ export const diseases: Disease[] = [
     id: 'gingivitis',
     name: 'Gingivitis',
     icon: '🩸',
-    color: '#22C55E',
-    bgColor: '#22C55E1A',
+    color: '#2563EB',
+    bgColor: '#DBEAFE',
     whatIsHappening:
       'Gingivitis is the earliest and only truly reversible stage of gum disease. It occurs when a sticky, colorless film of bacteria called plaque accumulates on the teeth and produces toxins that irritate the gum tissue. If not removed by daily brushing and flossing, plaque hardens into tartar (calculus), which provides a shield for more bacteria and can only be removed by a professional dental cleaning.',
     whatPeopleNotice:
@@ -33,8 +33,8 @@ export const diseases: Disease[] = [
     id: 'cavities',
     name: 'Cavities (Tooth Decay)',
     icon: '⚠️',
-    color: '#8B5CF6',
-    bgColor: '#8B5CF61A',
+    color: '#2563EB',
+    bgColor: '#DBEAFE',
     whatIsHappening:
       "Tooth decay is a process where the hard mineral structure of the tooth (enamel) is destroyed over time. It starts with demineralization, where acids produced by mouth bacteria dissolve surface minerals. If this process continues, it creates a hole or 'cavity' that penetrates the enamel and reaches the softer dentin layer underneath.",
     whatPeopleNotice:

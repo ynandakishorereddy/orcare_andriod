@@ -62,7 +62,7 @@ export default function DailyTipsScreen({ navigation }: Props) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
         </TouchableOpacity>
         <View style={styles.headerText}>
           <Text style={styles.title}>Daily Tips</Text>
@@ -331,3 +331,4 @@ const styles = StyleSheet.create({
   categoryText: { fontSize: 10, fontWeight: '700' },
   tipDesc: { fontSize: 12, color: Colors.textSecondary, lineHeight: 17 },
 });
+

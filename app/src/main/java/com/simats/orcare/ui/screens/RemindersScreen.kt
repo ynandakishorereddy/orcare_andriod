@@ -25,6 +25,9 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -35,11 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
-import com.simats.orcare.data.Reminder
-import com.simats.orcare.data.ReminderRepository
-import com.simats.orcare.receiver.AlarmReceiver
-import com.simats.orcare.ui.theme.*
-import com.simats.orcare.ui.components.*
+import com.simats.orcare.util.AlarmUtils
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import androidx.compose.foundation.BorderStroke
@@ -48,6 +47,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
+import com.simats.orcare.data.Reminder
+import com.simats.orcare.data.ReminderRepository
+import com.simats.orcare.ui.theme.*
+import com.simats.orcare.ui.components.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -104,7 +107,7 @@ fun RemindersScreen(navController: NavController) {
                             scope.launch {
                                 repository.updateReminder(updatedWithTime)
                                 if (updatedWithTime.isEnabled) {
-                                    scheduleAlarm(context, updatedWithTime)
+                                    AlarmUtils.scheduleAlarm(context, updatedWithTime)
                                 }
                             }
                             showDialog = false
@@ -127,33 +130,33 @@ fun RemindersScreen(navController: NavController) {
         )
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Daily Routine",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
+    GradientBackground {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = "Daily Routine",
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
+                            )
                         )
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
-                            tint = TextPrimary
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceWhite)
-            )
-        },
-        containerColor = SurfaceWhite
-    ) { paddingValues ->
-        GradientBackground {
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = "Back",
+                                tint = TextPrimary
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceWhite)
+                )
+            },
+            containerColor = Color.Transparent
+        ) { paddingValues ->
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -200,9 +203,9 @@ fun RemindersScreen(navController: NavController) {
                         scope.launch {
                             repository.updateReminder(updated)
                             if (isChecked) {
-                                scheduleAlarm(context, updated)
+                                AlarmUtils.scheduleAlarm(context, updated)
                             } else {
-                                cancelAlarm(context, updated)
+                                AlarmUtils.cancelAlarm(context, updated)
                             }
                         }
                     }
@@ -323,79 +326,3 @@ fun Switch(
     )
 }
 
-@SuppressLint("ScheduleExactAlarm")
-fun scheduleAlarm(context: Context, reminder: Reminder) {
-    val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-    val intent = Intent(context, AlarmReceiver::class.java).apply {
-        putExtra("id", reminder.id)
-        putExtra("title", reminder.title)
-        putExtra("message", "It's time for your ${reminder.title} routine!")
-    }
-    
-    val pendingIntent = PendingIntent.getBroadcast(
-        context,
-        reminder.id,
-        intent,
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    )
-
-    val parts = reminder.time.split(":")
-    if (parts.size == 2) {
-        val hour = parts[0].toIntOrNull() ?: return
-        val minute = parts[1].toIntOrNull() ?: return
-
-        val calendar = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
-            set(Calendar.SECOND, 0)
-        }
-
-        if (calendar.timeInMillis < System.currentTimeMillis()) {
-            calendar.add(Calendar.DAY_OF_YEAR, 1) // Schedule for tomorrow if time passed
-        }
-
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                if (alarmManager.canScheduleExactAlarms()) {
-                    alarmManager.setExactAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        calendar.timeInMillis,
-                        pendingIntent
-                    )
-                } else {
-                     // Fallback or request permission - for now just normal set
-                     alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        calendar.timeInMillis,
-                        pendingIntent
-                    )
-                }
-            } else {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    calendar.timeInMillis,
-                    pendingIntent
-                )
-            }
-            // Toast.makeText(context, "Alarm set for ${reminder.time}", Toast.LENGTH_SHORT).show()
-        } catch (e: SecurityException) {
-            e.printStackTrace()
-            Toast.makeText(context, "Permission error setting alarm", Toast.LENGTH_SHORT).show()
-        }
-    }
-}
-
-fun cancelAlarm(context: Context, reminder: Reminder) {
-    val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-    val intent = Intent(context, AlarmReceiver::class.java)
-    val pendingIntent = PendingIntent.getBroadcast(
-        context,
-        reminder.id,
-        intent,
-        PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-    )
-
-    if (pendingIntent != null) {
-        alarmManager.cancel(pendingIntent)
-    }
-}

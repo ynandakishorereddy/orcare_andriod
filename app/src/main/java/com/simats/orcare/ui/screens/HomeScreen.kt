@@ -1,21 +1,20 @@
 package com.simats.orcare.ui.screens
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.rounded.*
@@ -23,30 +22,31 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.simats.orcare.ui.theme.*
-import com.simats.orcare.ui.components.*
 import coil.compose.AsyncImage
+import com.simats.orcare.data.UserPreferences
+import com.simats.orcare.ui.components.*
+import com.simats.orcare.ui.theme.*
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.res.painterResource
-import com.simats.orcare.ui.components.AutoSizeText
-import androidx.compose.ui.text.style.TextAlign
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(navController: NavController) {
     val strings = LocalORCareStrings.current
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val userPreferences = remember { com.simats.orcare.data.UserPreferences(context) }
+    val context = LocalContext.current
+    val userPreferences = remember { UserPreferences(context) }
     
     val userName by userPreferences.userName.collectAsState(initial = "User")
     val userImageUri by userPreferences.profileImageUri.collectAsState(initial = null)
@@ -60,306 +60,116 @@ fun HomeScreen(navController: NavController) {
         Icons.Rounded.SentimentSatisfied
     )
 
-    // Staggered entry
     var showContent by remember { mutableStateOf(false) }
-    
     LaunchedEffect(Unit) { 
         delay(100)
         showContent = true 
     }
 
-    androidx.activity.compose.BackHandler {
-        // Prevent back navigation
-    }
-
     GradientBackground {
         Scaffold(
-            containerColor = Color.Transparent
-        ) { paddingValues: PaddingValues ->
-            Box(modifier = Modifier.fillMaxSize()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 24.dp)
-                        .padding(top = paddingValues.calculateTopPadding() + 24.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    // Header Section
+            containerColor = Color.Transparent,
+            modifier = Modifier.fillMaxSize()
+        ) { paddingValues ->
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp),
+                contentPadding = PaddingValues(
+                    top = 16.dp, 
+                    bottom = paddingValues.calculateBottomPadding() + 80.dp
+                ),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Header Section
+                item(span = { GridItemSpan(2) }) {
                     AnimatedVisibility(
                         visible = showContent,
-                        enter = slideInVertically(initialOffsetY = { 40 }) + fadeIn()
+                        enter = slideInVertically(initialOffsetY = { -40 }) + fadeIn()
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "${strings.hello}, $userName",
-                                    style = MaterialTheme.typography.headlineMedium.copy(
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = TextPrimary,
-                                        letterSpacing = (-0.5).sp
-                                    ),
-                                    maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = strings.homeQuestion,
-                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                        color = TextSecondary,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                )
-                            }
-
-                            ORCareGlassCard(
-                                modifier = Modifier.size(60.dp).clickable { navController.navigate("profile") },
-                                shape = CircleShape,
-                                elevation = 4.dp
-                            ) {
-                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                    if (userImageUri != null) {
-                                        AsyncImage(
-                                            model = userImageUri,
-                                            contentDescription = "Profile",
-                                            modifier = Modifier.fillMaxSize(),
-                                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
-                                        )
-                                    } else {
-                                        Icon(
-                                            imageVector = profileImages.getOrElse(selectedImageIndex) { Icons.Rounded.Person },
-                                            contentDescription = "Profile",
-                                            tint = PrimaryOrange,
-                                            modifier = Modifier.size(32.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        HeaderSection(
+                            userName = userName,
+                            greeting = strings.hello,
+                            subtitle = strings.homeQuestion,
+                            userImageUri = userImageUri,
+                            profileIcon = profileImages.getOrElse(selectedImageIndex) { Icons.Rounded.Person },
+                            onProfileClick = { navController.navigate("profile") }
+                        )
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    // AI Health Assistant Banner
+                // AI Health Assistant Banner
+                item(span = { GridItemSpan(2) }) {
                     AnimatedVisibility(
                         visible = showContent,
-                        enter = slideInVertically(initialOffsetY = { 50 }) + fadeIn(tween(delayMillis = 100))
+                        enter = slideInVertically(initialOffsetY = { 40 }) + fadeIn(tween(delayMillis = 100))
                     ) {
-                        ORCareGlassCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(160.dp)
-                                .clickable { navController.navigate("chatbot/Start") },
-                            shape = RoundedCornerShape(32.dp),
-                            elevation = 8.dp
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(Brush.linearGradient(listOf(PrimaryOrange.copy(alpha = 0.1f), AccentMint.copy(alpha = 0.05f))))
-                            ) {
-                                // Decorative elements
-                                Box(
-                                    modifier = Modifier
-                                        .size(120.dp)
-                                        .offset(x = 220.dp, y = (-20).dp)
-                                        .background(AccentMint.copy(alpha = 0.1f), CircleShape)
-                                )
-                                
-                                Row(
-                                    modifier = Modifier.fillMaxSize().padding(24.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(
-                                        modifier = Modifier.weight(1f),
-                                        verticalArrangement = Arrangement.Center
-                                    ) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            ORCareGlassCard(
-                                                modifier = Modifier.size(32.dp),
-                                                shape = RoundedCornerShape(8.dp),
-                                                elevation = 0.dp
-                                            ) {
-                                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                                    Icon(Icons.Default.AutoAwesome, null, tint = PrimaryOrange, modifier = Modifier.size(18.dp))
-                                                }
-                                            }
-                                            Spacer(modifier = Modifier.width(10.dp))
-                                            Text(
-                                                text = strings.orcareAI,
-                                                style = MaterialTheme.typography.titleMedium.copy(
-                                                    fontWeight = FontWeight.ExtraBold,
-                                                    color = TextPrimary
-                                                )
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        Text(
-                                            text = strings.aiAssistantSubtitle,
-                                            style = MaterialTheme.typography.bodySmall.copy(
-                                                color = TextSecondary,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        )
-                                        Spacer(modifier = Modifier.height(16.dp))
-                                        Text(
-                                            text = "Consult AI Assistant →",
-                                            style = MaterialTheme.typography.labelLarge.copy(
-                                                color = PrimaryOrange,
-                                                fontWeight = FontWeight.ExtraBold
-                                            )
-                                        )
-                                    }
-                                    
-                                    ORCareGlassCard(
-                                        modifier = Modifier.size(80.dp),
-                                        shape = CircleShape,
-                                        elevation = 0.dp
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                            Icon(Icons.Default.ChatBubble, null, tint = PrimaryOrange, modifier = Modifier.size(36.dp))
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        AIAssistantBanner(
+                            title = "AI Health Assistant",
+                            subtitle = "Your personal oral care expert",
+                            onClick = { navController.navigate("chatbot/Start") }
+                        )
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    // Quick Actions
+                // Quick Actions Container (2x2 Grid)
+                item(span = { GridItemSpan(2) }) {
                     AnimatedVisibility(
                         visible = showContent,
-                        enter = slideInVertically(initialOffsetY = { 50 }) + fadeIn(tween(delayMillis = 200))
+                        enter = slideInVertically(initialOffsetY = { 40 }) + fadeIn(tween(delayMillis = 200))
                     ) {
                         Column {
-                            Text(
-                                text = strings.quickActions,
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = TextPrimary,
-                                    letterSpacing = (-0.5).sp
-                                ),
-                                modifier = Modifier.padding(bottom = 16.dp)
-                            )
-
-                            ORCareGlassCard(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(32.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 16.dp),
-                                    horizontalArrangement = Arrangement.SpaceAround
-                                ) {
-                                    QuickActionItem(
-                                        icon = Icons.Default.Search,
-                                        label = strings.complaintChecker,
-                                        color = AccentMint,
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { navController.navigate("symptom_checker") }
-                                    )
-                                    QuickActionItem(
-                                        icon = Icons.Default.School,
-                                        label = strings.learningCenter,
-                                        color = PrimaryOrange,
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { navController.navigate("learning_center") }
-                                    )
-                                    QuickActionItem(
-                                        icon = Icons.Default.Lightbulb,
-                                        label = strings.dailyTips,
-                                        color = Color(0xFFDAA520),
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { navController.navigate("daily_tips") }
-                                    )
-                                }
-                            }
+                            SectionTitle(strings.quickActions)
+                            QuickActionsContainer(navController, strings)
                         }
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    // Common Symptoms
+                // Common Symptoms Section Title
+                item(span = { GridItemSpan(2) }) {
                     AnimatedVisibility(
                         visible = showContent,
-                        enter = slideInVertically(initialOffsetY = { 50 }) + fadeIn(tween(delayMillis = 300))
+                        enter = slideInVertically(initialOffsetY = { 40 }) + fadeIn(tween(delayMillis = 300))
                     ) {
-                        Column {
-                            Text(
-                                text = strings.commonSymptoms,
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = TextPrimary,
-                                    letterSpacing = (-0.5).sp
-                                ),
-                                modifier = Modifier.padding(bottom = 16.dp)
-                            )
-
-                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                    CommonSymptomCard(
-                                        title = "Tooth Pain",
-                                        icon = Icons.Default.MoodBad,
-                                        color = Color.Transparent,
-                                        iconColor = PrimaryOrange,
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { navController.navigate("chatbot/Tooth Pain") }
-                                    )
-                                    CommonSymptomCard(
-                                        title = "Bleeding",
-                                        icon = Icons.Default.WaterDrop,
-                                        color = Color.Transparent,
-                                        iconColor = PrimaryOrange,
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { navController.navigate("chatbot/Bleeding Gums") }
-                                    )
-                                }
-                                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                    CommonSymptomCard(
-                                        title = "Bad Breath",
-                                        icon = Icons.Default.Air,
-                                        color = Color.Transparent,
-                                        iconColor = PrimaryOrange,
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { navController.navigate("chatbot/Bad Breath") }
-                                    )
-                                    CommonSymptomCard(
-                                        title = "Sensitivity",
-                                        icon = Icons.Default.Bolt,
-                                        color = Color.Transparent,
-                                        iconColor = PrimaryOrange,
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { navController.navigate("chatbot/Sensitivity") }
-                                    )
-                                }
-                            }
-                        }
+                        SectionTitle(strings.commonSymptoms)
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(32.dp))
+                // Symptom Grid Items (Span 1 each - Horizontal Layout)
+                val symptoms = listOf(
+                    SymptomData("Tooth Pain", Icons.Rounded.MoodBad, "Tooth Pain", Color(0xFFE0E7FF)),
+                    SymptomData("Bleeding", Icons.Rounded.WaterDrop, "Bleeding Gums", Color(0xFFFEF3C7)),
+                    SymptomData("Bad Breath", Icons.Rounded.Air, "Bad Breath", Color(0xFFDCFCE7)),
+                    SymptomData("Sensitivity", Icons.Rounded.Bolt, "Sensitivity", Color(0xFFFEE2E2))
+                )
 
-                    // Tip of the Day
+                items(symptoms.size) { index ->
+                    val symptom = symptoms[index]
                     AnimatedVisibility(
                         visible = showContent,
-                        enter = slideInVertically(initialOffsetY = { 50 }) + fadeIn(tween(delayMillis = 400))
+                        enter = fadeIn(tween(delayMillis = 350 + (index * 50)))
+                    ) {
+                        HorizontalSymptomItem(
+                            title = symptom.title,
+                            icon = symptom.icon,
+                            color = symptom.color,
+                            onClick = { navController.navigate("chatbot/${symptom.query}") }
+                        )
+                    }
+                }
+
+                // Tip of the Day
+                item(span = { GridItemSpan(2) }) {
+                    AnimatedVisibility(
+                        visible = showContent,
+                        enter = slideInVertically(initialOffsetY = { 40 }) + fadeIn(tween(delayMillis = 500))
                     ) {
                         Column {
-                            Text(
-                                text = strings.dailyBrushingTip,
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = TextPrimary,
-                                    letterSpacing = (-0.5).sp
-                                ),
-                                modifier = Modifier.padding(bottom = 16.dp)
-                            )
-
+                            SectionTitle(strings.dailyBrushingTip)
+                            
                             val dailyTips = com.simats.orcare.data.TipRepository.dailyBrushingTips.take(3)
                             val pagerState = rememberPagerState(pageCount = { dailyTips.size })
 
@@ -367,15 +177,18 @@ fun HomeScreen(navController: NavController) {
                                 state = pagerState,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(140.dp),
+                                    .height(130.dp),
                                 pageSpacing = 16.dp
                             ) { page ->
-                                TipOfTheDayCard(dailyTips[page].description)
+                                TipOfTheDayCard(dailyTips[page])
                             }
                         }
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(150.dp))
+                // Bottom padding spacer
+                item(span = { GridItemSpan(2) }) {
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
         }
@@ -383,49 +196,357 @@ fun HomeScreen(navController: NavController) {
 }
 
 @Composable
-fun QuickActionItem(
-    icon: ImageVector,
-    label: String,
-    color: Color,
-    modifier: Modifier = Modifier,
+private fun HeaderSection(
+    userName: String,
+    greeting: String,
+    subtitle: String,
+    userImageUri: Any?,
+    profileIcon: ImageVector,
+    onProfileClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "$greeting,",
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    color = TextSecondary,
+                    fontWeight = FontWeight.Bold
+                )
+            )
+            Text(
+                text = userName,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontWeight = FontWeight.ExtraBold,
+                    color = TextPrimary,
+                    letterSpacing = (-1).sp
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = TextSecondary,
+                    fontWeight = FontWeight.Medium
+                )
+            )
+        }
+
+        ORCareGlassCard(
+            modifier = Modifier
+                .size(52.dp)
+                .clickable { onProfileClick() },
+            shape = CircleShape,
+            elevation = 4.dp
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                if (userImageUri != null) {
+                    AsyncImage(
+                        model = userImageUri,
+                        contentDescription = "Profile",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Icon(
+                        imageVector = profileIcon,
+                        contentDescription = "Profile",
+                        tint = PrimaryOrange,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AIAssistantBanner(
+    title: String,
+    subtitle: String,
     onClick: () -> Unit
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.clickable(onClick = onClick)
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(160.dp)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(24.dp),
+        shadowElevation = 8.dp
     ) {
         Box(
             modifier = Modifier
-                .size(72.dp)
-                .background(Color.White.copy(alpha = 0.5f), RoundedCornerShape(20.dp)),
-            contentAlignment = Alignment.Center
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(PrimaryOrange.copy(alpha = 0.95f), Color(0xFFFF855F))
+                    )
+                )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Surface(
+                    color = Color.White.copy(alpha = 0.2f),
+                    shape = RoundedCornerShape(100.dp)
+                ) {
+                    Text(
+                        text = "NEW",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    )
+                }
+                
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White,
+                        letterSpacing = (-0.5).sp
+                    )
+                )
+                
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        color = Color.White.copy(alpha = 0.85f),
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+                
+                Spacer(modifier = Modifier.height(4.dp))
+                
+                Text(
+                    text = "Consult ORCare AI for expert dental guidance in seconds.",
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
+            }
+            
+            Icon(
+                imageVector = Icons.Rounded.AutoAwesome,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.15f),
+                modifier = Modifier
+                    .size(120.dp)
+                    .align(Alignment.CenterEnd)
+                    .offset(x = 24.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun WideActionCard(
+    icon: ImageVector,
+    label: String,
+    subtitle: String,
+    color: Color,
+    onClick: () -> Unit
+) {
+    ORCareGlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        shape = RoundedCornerShape(24.dp),
+        elevation = 6.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
-                    .background(color.copy(alpha = 0.15f), CircleShape),
+                    .size(56.dp)
+                    .background(color.copy(alpha = 0.12f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = color,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        color = TextPrimary,
+                        letterSpacing = (-0.5).sp
+                    )
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        color = TextSecondary,
+                        fontWeight = FontWeight.Medium
+                    )
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = TextMuted,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickActionsContainer(navController: NavController, strings: com.simats.orcare.ui.theme.ORCareStrings) {
+    ORCareGlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(32.dp),
+        containerColor = Color.White.copy(alpha = 0.95f),
+        elevation = 8.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                QuickActionGridItem(
+                    icon = Icons.Default.Search,
+                    label = strings.complaintChecker,
+                    color = Color(0xFFE0E7FF),
+                    iconColor = Color(0xFF4338CA),
+                    onClick = { navController.navigate("symptom_checker") },
+                    modifier = Modifier.weight(1f)
+                )
+                QuickActionGridItem(
+                    icon = Icons.Default.School,
+                    label = strings.learningCenter,
+                    color = Color(0xFFFEF3C7),
+                    iconColor = Color(0xFFD97706),
+                    onClick = { navController.navigate("learning_center") },
+                    modifier = Modifier.weight(1f)
+                )
+                QuickActionGridItem(
+                    icon = Icons.Default.Lightbulb,
+                    label = strings.dailyTips,
+                    color = Color(0xFFF1F5F9),
+                    iconColor = Color(0xFF475569),
+                    onClick = { navController.navigate("daily_tips") },
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun QuickActionGridItem(
+    icon: ImageVector,
+    label: String,
+    color: Color,
+    iconColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.clickable { onClick() },
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .background(color, RoundedCornerShape(20.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(imageVector = icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(28.dp))
+        }
         Spacer(modifier = Modifier.height(12.dp))
-        AutoSizeText(
+        Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.ExtraBold,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = FontWeight.Bold,
                 color = TextPrimary,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                lineHeight = 16.sp
+                fontSize = 13.sp
             ),
-            modifier = Modifier.padding(horizontal = 4.dp),
-            minTextSize = 8.sp,
-            maxLines = 2
+            textAlign = TextAlign.Center
         )
     }
+}
+
+@Composable
+private fun HorizontalSymptomItem(
+    title: String,
+    icon: ImageVector,
+    color: Color,
+    onClick: () -> Unit
+) {
+    ORCareGlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(80.dp)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(20.dp),
+        containerColor = color.copy(alpha = 0.6f),
+        elevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Start
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(Color.White.copy(alpha = 0.9f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(imageVector = icon, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontWeight = FontWeight.ExtraBold,
+                    color = TextPrimary
+                )
+            )
+        }
+    }
+}
+
+private data class SymptomData(
+    val title: String,
+    val icon: ImageVector,
+    val query: String,
+    val color: Color
+)
+
+@Composable
+private fun SectionTitle(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleLarge.copy(
+            fontWeight = FontWeight.ExtraBold,
+            color = TextPrimary,
+            letterSpacing = (-0.5).sp
+        ),
+        modifier = Modifier.padding(top = 16.dp, bottom = 12.dp)
+    )
 }

@@ -30,12 +30,6 @@ interface ApiService {
     @retrofit2.http.DELETE("api/users/profile")
     suspend fun deleteProfile(): Response<Map<String, Any>>
 
-    @POST("api/auth/request-delete-otp")
-    suspend fun requestDeleteOtp(@Body request: RequestDeleteOtpRequest): Response<RequestDeleteOtpResponse>
-
-    @POST("api/auth/confirm-delete-account")
-    suspend fun confirmDeleteAccount(@Body request: ConfirmDeleteAccountRequest): Response<ConfirmDeleteAccountResponse>
-
 
     @retrofit2.http.GET("api/content/diseases")
     suspend fun getDiseases(): Response<List<DiseaseDto>>
@@ -53,5 +47,5 @@ interface ApiService {
     suspend fun submitFeedback(@Body request: Map<String, String>): Response<Map<String, Any>>
 
     @POST("api/chat/ask")
-    suspend fun askChatbot(@Body request: Map<String, @JvmSuppressWildcards Any>): Response<Map<String, Any>>
+    suspend fun askChatbot(@Body request: ChatBotRequest): Response<ChatBotResponse>
 }

@@ -9,7 +9,9 @@ import java.util.concurrent.TimeUnit
 object RetrofitClient {
 
     // ✅ Your backend URL (MAKE SURE THIS MATCHES YOUR SERVER)
-    private const val BASE_URL = "http://192.168.1.5:3000/"
+    // For local development (same PC): "http://10.0.2.2:3000/" (emulator) or "http://172.20.10.2:3000/" (physical device)
+    // For cloud deployment: "https://your-deployed-backend.com/"
+    private const val BASE_URL = "http://180.235.121.253:8182/"
 
     private var authToken: String? = null
 

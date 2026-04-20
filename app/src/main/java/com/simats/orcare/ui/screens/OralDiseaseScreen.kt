@@ -5,8 +5,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -48,62 +47,10 @@ fun OralDiseaseScreen(
     GradientBackground {
         Scaffold(
             topBar = {
-                Surface(
-                    color = Color.White.copy(alpha = 0.85f),
-                    shadowElevation = 2.dp,
-                    tonalElevation = 0.dp
-                ) {
-                    TopAppBar(
-                        title = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(42.dp)
-                                        .background(
-                                            Brush.linearGradient(listOf(PrimaryOrange, SecondaryOrange)),
-                                            RoundedCornerShape(14.dp)
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.AutoAwesome,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Column {
-                                    Text(
-                                        text = strings.oralDiseases,
-                                        style = MaterialTheme.typography.titleLarge.copy(
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = TextPrimary,
-                                            letterSpacing = (-0.5).sp
-                                        )
-                                    )
-                                    Text(
-                                        text = "Learn & understand conditions",
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            color = TextSecondary,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                    )
-                                }
-                            }
-                        },
-                        navigationIcon = {
-                            IconButton(onClick = { navController.popBackStack() }) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = "Back",
-                                    tint = TextPrimary
-                                )
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-                    )
-                }
+                ORCareTopAppBar(
+                    title = strings.oralDiseases,
+                    onBackClick = { navController.popBackStack() }
+                )
             },
             containerColor = Color.Transparent
         ) { paddingValues ->
@@ -156,34 +103,33 @@ fun OralDiseaseScreen(
 
                     is com.simats.orcare.ui.viewmodel.ContentState.Success<List<Disease>> -> {
                         val diseases = state.data
-                        LazyColumn(
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(
-                                top = 20.dp, start = 20.dp, end = 20.dp, bottom = 120.dp
+                                top = 12.dp, start = 12.dp, end = 12.dp, bottom = 100.dp
                             ),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             // Header section
-                            item {
-                                Column(modifier = Modifier.padding(bottom = 8.dp)) {
+                            item(span = { GridItemSpan(2) }) {
+                                Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
                                     Text(
                                         text = strings.commonOralConditions,
-                                        style = MaterialTheme.typography.headlineSmall.copy(
+                                        style = MaterialTheme.typography.titleLarge.copy(
                                             fontWeight = FontWeight.ExtraBold,
                                             color = TextPrimary,
                                             letterSpacing = (-0.5).sp
                                         )
                                     )
-                                    Spacer(modifier = Modifier.height(6.dp))
                                     Text(
                                         text = strings.oralDiseaseSubtitle,
-                                        style = MaterialTheme.typography.bodyMedium.copy(
+                                        style = MaterialTheme.typography.bodySmall.copy(
                                             color = TextSecondary,
-                                            lineHeight = 22.sp
+                                            lineHeight = 16.sp
                                         )
                                     )
-                                    Spacer(modifier = Modifier.height(20.dp))
-                                    // Stats banner removed
                                 }
                             }
 
@@ -226,89 +172,63 @@ fun DiseaseCard(disease: Disease, onClick: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(6.dp, RoundedCornerShape(24.dp))
             .clickable { onClick() },
-        shape = RoundedCornerShape(24.dp),
-        color = Color.White,
-        tonalElevation = 0.dp
+        shape = RoundedCornerShape(20.dp),
+        color = Color.White.copy(alpha = 0.9f),
+        tonalElevation = 0.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.5f))
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            // ── BIGGER ICON container ──
             Box(
                 modifier = Modifier
-                    .size(72.dp)                        // was 52dp
+                    .size(52.dp)
                     .background(
-                        Brush.radialGradient(
-                            listOf(PrimaryOrange.copy(alpha = 0.15f), PrimaryOrange.copy(alpha = 0.05f))
-                        ),
+                        Brush.linearGradient(listOf(PrimaryOrange.copy(alpha = 0.1f), PrimaryOrange.copy(alpha = 0.05f))),
                         CircleShape
-                    )
-                    .shadow(0.dp, CircleShape),
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = disease.icon,
                     contentDescription = null,
                     tint = PrimaryOrange,
-                    modifier = Modifier.size(38.dp)     // was 26dp
+                    modifier = Modifier.size(28.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(18.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = disease.name,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        color = TextPrimary,
-                        letterSpacing = (-0.3).sp
-                    )
-                )
-                Spacer(modifier = Modifier.height(3.dp))
-                Text(
-                    text = "Tap to learn about this condition",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        color = TextSecondary,
-                        fontWeight = FontWeight.Medium
-                    )
-                )
-                Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = disease.name,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary,
+                    textAlign = TextAlign.Center
+                ),
+                maxLines = 2,
+                minLines = 2
+            )
+            
+            Spacer(modifier = Modifier.height(8.dp))
 
-                // Severity indicator pill
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = PrimaryOrange.copy(alpha = 0.1f),
-                    tonalElevation = 0.dp
-                ) {
-                    Text(
-                        text = "Oral Disease",
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            color = PrimaryOrange,
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-                }
-            }
-
-            // Arrow
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(PrimaryOrange.copy(alpha = 0.08f), CircleShape),
-                contentAlignment = Alignment.Center
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = PrimaryOrange.copy(alpha = 0.1f),
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
-                    contentDescription = "Details",
-                    tint = PrimaryOrange,
-                    modifier = Modifier.size(16.dp)
+                Text(
+                    text = "Learn More",
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = PrimaryOrange,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 10.sp
+                    )
                 )
             }
         }

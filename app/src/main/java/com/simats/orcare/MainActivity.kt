@@ -67,7 +67,7 @@ fun ORCareApp() {
         val currentRoute = navBackStackEntry?.destination?.route
         
         val bottomBarRoutes = listOf("home", "learning_center", "oral_disease", "profile")
-        val showBottomBar = currentRoute in bottomBarRoutes
+        val showBottomBar = currentRoute in bottomBarRoutes || currentRoute?.startsWith("chatbot") == true
 
         Box(
             modifier = Modifier.fillMaxSize()

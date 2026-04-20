@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ActivityIndicator, KeyboardAvoidingView, ScrollView, Alert,
+  ActivityIndicator, KeyboardAvoidingView, ScrollView, Alert, Platform,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { User, Mail, Hash, Lock, CheckCircle, Eye, EyeOff, ArrowLeft } from 'lucide-react-native';
@@ -35,22 +35,38 @@ export default function SignUpScreen({ navigation }: Props) {
         type: 'register',
       });
     } else if (registerState.status === 'error') {
-      Alert.alert('Registration Failed', registerState.message);
+      if (Platform.OS === 'web') {
+        window.alert('Registration Failed: ' + registerState.message);
+      } else {
+        Alert.alert('Registration Failed', registerState.message);
+      }
       resetStates();
     }
   }, [registerState.status]);
 
   function handleRegister() {
     if (!name || !email || !password || !age || !gender) {
-      Alert.alert('Error', 'Please fill in all fields');
+      if (Platform.OS === 'web') {
+        window.alert('Please fill in all fields');
+      } else {
+        Alert.alert('Error', 'Please fill in all fields');
+      }
       return;
     }
     if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
+      if (Platform.OS === 'web') {
+        window.alert('Passwords do not match');
+      } else {
+        Alert.alert('Error', 'Passwords do not match');
+      }
       return;
     }
     if (isNaN(parseInt(age)) || parseInt(age) < 1 || parseInt(age) > 120) {
-      Alert.alert('Error', 'Please enter a valid age');
+      if (Platform.OS === 'web') {
+        window.alert('Please enter a valid age');
+      } else {
+        Alert.alert('Error', 'Please enter a valid age');
+      }
       return;
     }
     register(name.trim(), email.trim().toLowerCase(), password, parseInt(age), gender, lang);
@@ -68,7 +84,7 @@ export default function SignUpScreen({ navigation }: Props) {
         {/* Header */}
         <View style={styles.pageHeader}>
           <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-            <ArrowLeft size={18} color={Colors.primary} strokeWidth={2.5} />
+            <ArrowLeft size={18} color={Colors.primary} strokeWidth={1.5} />
           </TouchableOpacity>
           <View>
             <Text style={styles.pageTitle}>Create Account</Text>
@@ -87,7 +103,7 @@ export default function SignUpScreen({ navigation }: Props) {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Full Name</Text>
             <View style={[styles.inputWrap, focused('name') && styles.inputWrapFocused]}>
-              <User size={15} color={focused('name') ? Colors.primary : Colors.textMuted} strokeWidth={2} />
+              <User size={15} color={focused('name') ? Colors.primary : Colors.textMuted} strokeWidth={1.5} />
               <TextInput
                 style={styles.input}
                 placeholder="John Doe"
@@ -104,7 +120,7 @@ export default function SignUpScreen({ navigation }: Props) {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Email Address</Text>
             <View style={[styles.inputWrap, focused('email') && styles.inputWrapFocused]}>
-              <Mail size={15} color={focused('email') ? Colors.primary : Colors.textMuted} strokeWidth={2} />
+              <Mail size={15} color={focused('email') ? Colors.primary : Colors.textMuted} strokeWidth={1.5} />
               <TextInput
                 style={styles.input}
                 placeholder="you@example.com"
@@ -124,7 +140,7 @@ export default function SignUpScreen({ navigation }: Props) {
             <View style={[styles.inputGroup, { flex: 1 }]}>
               <Text style={styles.label}>Age</Text>
               <View style={[styles.inputWrap, focused('age') && styles.inputWrapFocused]}>
-                <Hash size={15} color={focused('age') ? Colors.primary : Colors.textMuted} strokeWidth={2} />
+                <Hash size={15} color={focused('age') ? Colors.primary : Colors.textMuted} strokeWidth={1.5} />
                 <TextInput
                   style={styles.input}
                   placeholder="25"
@@ -181,7 +197,7 @@ export default function SignUpScreen({ navigation }: Props) {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Password</Text>
             <View style={[styles.inputWrap, focused('password') && styles.inputWrapFocused]}>
-              <Lock size={15} color={focused('password') ? Colors.primary : Colors.textMuted} strokeWidth={2} />
+              <Lock size={15} color={focused('password') ? Colors.primary : Colors.textMuted} strokeWidth={1.5} />
               <TextInput
                 style={[styles.input, { flex: 1 }]}
                 placeholder="Minimum 6 characters"
@@ -194,8 +210,8 @@ export default function SignUpScreen({ navigation }: Props) {
               />
               <TouchableOpacity onPress={() => setShowPass(!showPass)} style={styles.eyeBtn}>
                 {showPass
-                  ? <EyeOff size={16} color={Colors.textMuted} strokeWidth={2} />
-                  : <Eye size={16} color={Colors.textMuted} strokeWidth={2} />}
+                  ? <EyeOff size={16} color={Colors.textMuted} strokeWidth={1.5} />
+                  : <Eye size={16} color={Colors.textMuted} strokeWidth={1.5} />}
               </TouchableOpacity>
             </View>
           </View>
@@ -204,7 +220,7 @@ export default function SignUpScreen({ navigation }: Props) {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Confirm Password</Text>
             <View style={[styles.inputWrap, focused('confirm') && styles.inputWrapFocused]}>
-              <CheckCircle size={15} color={focused('confirm') ? Colors.primary : Colors.textMuted} strokeWidth={2} />
+              <CheckCircle size={15} color={focused('confirm') ? Colors.primary : Colors.textMuted} strokeWidth={1.5} />
               <TextInput
                 style={styles.input}
                 placeholder="Re-enter password"
@@ -337,3 +353,4 @@ const styles = StyleSheet.create({
   signinText: { color: Colors.textSecondary, fontSize: 14 },
   signinLink: { color: Colors.primary, fontSize: 14, fontWeight: '700' },
 });
+

@@ -8,14 +8,20 @@ import { useAuth } from '../context/AuthContext';
 type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
 
 export default function SplashScreen({ navigation }: Props) {
-  const { token } = useAuth();
+  const { user, onboardingCompleted } = useAuth();
 
   useEffect(() => {
     const t = setTimeout(() => {
-      navigation.replace(token ? 'MainTabs' : 'SignIn');
+      if (!user) {
+        navigation.replace('SignIn');
+      } else if (!onboardingCompleted) {
+        navigation.replace('Onboarding');
+      } else {
+        navigation.replace('MainTabs');
+      }
     }, 2200);
     return () => clearTimeout(t);
-  }, []);
+  }, [user, onboardingCompleted, navigation]);
 
   return (
     <View style={styles.container}>
@@ -120,7 +126,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: Colors.shadow,
+    shadowColor: Colors.shadowNeutral,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 24,
@@ -164,3 +170,4 @@ const styles = StyleSheet.create({
   dotActive: { width: 24, height: 6, borderRadius: 3, backgroundColor: Colors.primary },
   version: { fontSize: 11, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
 });
+

@@ -43,14 +43,17 @@ export default function HomeScreen() {
       {/* ── Header ── */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Text style={styles.greeting}>{greeting} 👋</Text>
+          <Text style={styles.greeting}>{greeting},</Text>
           <Text style={styles.userName}>{user?.name ?? 'there'}</Text>
         </View>
-        <View style={styles.avatarRing}>
+        <TouchableOpacity 
+          style={styles.avatarRing}
+          onPress={() => navigation.navigate('Profile' as any)}
+        >
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{(user?.name ?? 'G')[0].toUpperCase()}</Text>
+            <Text style={styles.avatarText}>{(user?.name ?? 'U')[0].toUpperCase()}</Text>
           </View>
-        </View>
+        </TouchableOpacity>
       </View>
 
       {/* ── Health Score Banner ── */}
@@ -68,19 +71,22 @@ export default function HomeScreen() {
 
       {/* ── Quick Actions ── */}
       <Text style={styles.sectionTitle}>Quick Actions</Text>
-      <View style={styles.actionsGrid}>
+      <View style={styles.actionsList}>
         {quickActions.map((a) => (
           <TouchableOpacity
             key={a.label}
-            style={[styles.actionCard, { borderColor: a.fg + '30' }]}
+            style={[styles.wideActionCard, { borderColor: a.fg + '20' }]}
             onPress={() => navigation.navigate(a.route as any)}
-            activeOpacity={0.8}
+            activeOpacity={0.7}
           >
             <View style={[styles.actionIconBox, { backgroundColor: a.bg }]}>
-              <a.Icon size={22} color={a.fg} strokeWidth={2} />
+              <a.Icon size={24} color={a.fg} strokeWidth={1.5} />
             </View>
-            <Text style={[styles.actionLabel, { color: Colors.textPrimary }]}>{a.label}</Text>
-            <Text style={styles.actionSub}>{a.sub}</Text>
+            <View style={styles.actionTextContent}>
+              <Text style={styles.actionLabel}>{a.label}</Text>
+              <Text style={styles.actionSubText}>{a.sub}</Text>
+            </View>
+            <Text style={styles.chevron}>→</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -92,19 +98,19 @@ export default function HomeScreen() {
         onPress={() => navigation.navigate('DailyTips')}
         activeOpacity={0.9}
       >
-        <View style={styles.tipTop}>
-          <View style={styles.tipBadge}>
-            <Text style={styles.tipBadgeText}>Day {new Date().getDate()}</Text>
+        <View style={styles.tipContentRow}>
+          <View style={styles.tipIconCircle}>
+            <Text style={styles.tipEmoji}>{dailyTip.icon}</Text>
           </View>
-          <Text style={styles.tipEmoji}>{dailyTip.icon}</Text>
-        </View>
-        <Text style={styles.tipTitle}>{dailyTip.title}</Text>
-        <Text style={styles.tipDesc}>{dailyTip.description}</Text>
-        <View style={styles.tipFooter}>
-          <View style={styles.tipCategoryPill}>
-            <Text style={styles.tipCategoryText}>{dailyTip.category}</Text>
+          <View style={styles.tipTextSection}>
+            <View style={styles.tipBadge}>
+              <Text style={styles.tipBadgeText}>Tip of the Day</Text>
+            </View>
+            <Text style={styles.tipTitle}>{dailyTip.title}</Text>
+            <Text style={styles.tipDesc} numberOfLines={2}>
+              {dailyTip.description}
+            </Text>
           </View>
-          <Text style={styles.tipMore}>View all →</Text>
         </View>
       </TouchableOpacity>
 
@@ -121,7 +127,7 @@ export default function HomeScreen() {
         {stats.map((s) => (
           <View key={s.label} style={styles.statCard}>
             <View style={[styles.statIconBox, { backgroundColor: s.fg + '15' }]}>
-              <s.Icon size={18} color={s.fg} strokeWidth={2} />
+              <s.Icon size={18} color={s.fg} strokeWidth={1.5} />
             </View>
             <Text style={[styles.statValue, { color: s.fg }]}>{s.value}</Text>
             <Text style={styles.statLabel}>{s.label}</Text>
@@ -206,62 +212,97 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
 
-  actionsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  actionsList: {
     paddingHorizontal: 20,
     gap: 12,
   },
-  actionCard: {
-    width: '47%',
-    borderRadius: 16,
-    padding: 18,
-    gap: 10,
+  wideActionCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: Colors.surface,
-    borderWidth: 1.5,
+    padding: 16,
+    borderRadius: 20,
+    borderWidth: 1,
     shadowColor: Colors.shadowNeutral,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 1,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  actionTextContent: {
+    flex: 1,
+    marginLeft: 16,
+    gap: 2,
   },
   actionIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
+    width: 52,
+    height: 52,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actionLabel: { fontSize: 14, fontFamily: 'Inter_700Bold' },
-  actionSub: { fontSize: 11, color: Colors.textMuted, fontFamily: 'Inter_400Regular', lineHeight: 16 },
+  actionLabel: { 
+    fontSize: 16, 
+    fontFamily: 'Inter_700Bold', 
+    color: Colors.textPrimary 
+  },
+  actionSubText: { 
+    fontSize: 12, 
+    color: Colors.textSecondary, 
+    fontFamily: 'Inter_400Regular' 
+  },
+  chevron: {
+    fontSize: 18,
+    color: Colors.textMuted,
+    marginLeft: 8,
+  },
 
   tipCard: {
     backgroundColor: Colors.primary,
     marginHorizontal: 20,
-    borderRadius: 20,
-    padding: 22,
-    gap: 10,
+    borderRadius: 24,
+    padding: 20,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 8,
   },
-  tipTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  tipBadge: {
+  tipContentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  tipIconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     backgroundColor: 'rgba(255,255,255,0.2)',
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  tipBadgeText: { color: Colors.textInverse, fontSize: 11, fontFamily: 'Inter_700Bold' },
-  tipEmoji: { fontSize: 28 },
-  tipTitle: { fontSize: 18, fontFamily: 'Inter_800ExtraBold', color: Colors.textInverse },
-  tipDesc: { fontSize: 14, color: 'rgba(255,255,255,0.85)', lineHeight: 22, fontFamily: 'Inter_400Regular' },
-  tipFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
-  tipCategoryPill: {
+  tipEmoji: { fontSize: 36 },
+  tipTextSection: {
+    flex: 1,
+    marginLeft: 18,
+    gap: 4,
+  },
+  tipBadge: {
     backgroundColor: 'rgba(255,255,255,0.15)',
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    alignSelf: 'flex-start',
+    marginBottom: 4,
   },
-  tipCategoryText: { color: 'rgba(255,255,255,0.9)', fontSize: 11, fontFamily: 'Inter_600SemiBold' },
-  tipMore: { color: 'rgba(255,255,255,0.75)', fontSize: 13, fontFamily: 'Inter_600SemiBold' },
+  tipBadgeText: { 
+    color: Colors.textInverse, 
+    fontSize: 10, 
+    fontFamily: 'Inter_700Bold',
+    textTransform: 'uppercase',
+    letterSpacing: 1
+  },
+  tipTitle: { fontSize: 18, fontFamily: 'Inter_800ExtraBold', color: Colors.textInverse },
+  tipDesc: { fontSize: 13, color: 'rgba(255,255,255,0.85)', lineHeight: 18, fontFamily: 'Inter_400Regular' },
 
   factCard: {
     flexDirection: 'row',
@@ -310,3 +351,4 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 11, fontFamily: 'Inter_700Bold', color: Colors.textPrimary },
   statSub: { fontSize: 10, color: Colors.textMuted, fontFamily: 'Inter_400Regular' },
 });
+

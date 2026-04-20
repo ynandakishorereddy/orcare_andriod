@@ -23,3 +23,22 @@ data class RemoteChatSession(
     val messages: List<RemoteChatMessage>,
     val updatedAt: String
 )
+
+data class ChatBotRequest(
+    val message: String,
+    val history: List<GeminiContent>,
+    val sessionId: String
+)
+
+data class ChatBotResponse(
+    val text: String
+)
+
+data class GeminiContent(
+    val role: String,
+    val parts: List<GeminiPart>
+)
+
+data class GeminiPart(
+    val text: String
+)

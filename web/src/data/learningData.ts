@@ -34,8 +34,8 @@ export const learningCategories: LearningCategory[] = [
     id: 'daily_hygiene',
     title: 'Daily Oral Hygiene',
     icon: '🪥',
-    color: '#8B5CF6',
-    bgColor: '#8B5CF61A',
+    color: '#2563EB',
+    bgColor: '#DBEAFE',
     description: 'Master the fundamentals of daily oral care',
     modules: [
       {
@@ -112,8 +112,8 @@ export const learningCategories: LearningCategory[] = [
     id: 'prevention_tools',
     title: 'Prevention & Tools',
     icon: '🛡️',
-    color: '#22C55E',
-    bgColor: '#22C55E1A',
+    color: '#2563EB',
+    bgColor: '#DBEAFE',
     description: 'Build a comprehensive oral health toolkit',
     modules: [
       {
@@ -190,8 +190,8 @@ export const learningCategories: LearningCategory[] = [
     id: 'dental_conditions',
     title: 'Common Dental Conditions',
     icon: '🔬',
-    color: '#FF6B6B',
-    bgColor: '#FF6B6B1A',
+    color: '#2563EB',
+    bgColor: '#DBEAFE',
     description: "Understand your mouth's warning signs",
     modules: [
       {
@@ -268,8 +268,8 @@ export const learningCategories: LearningCategory[] = [
     id: 'specialized_care',
     title: 'Specialized Care',
     icon: '🏥',
-    color: '#F59E0B',
-    bgColor: '#F59E0B1A',
+    color: '#2563EB',
+    bgColor: '#DBEAFE',
     description: 'Tailored oral care for specific needs',
     modules: [
       {
@@ -346,8 +346,8 @@ export const learningCategories: LearningCategory[] = [
     id: 'dental_procedures',
     title: 'Dental Procedures',
     icon: '⚕️',
-    color: '#C084FC',
-    bgColor: '#C084FC1A',
+    color: '#2563EB',
+    bgColor: '#DBEAFE',
     description: 'What to expect at the dentist',
     modules: [
       {
@@ -458,8 +458,8 @@ export const learningCategories: LearningCategory[] = [
     id: 'systemic_health',
     title: 'Systemic Health & Oral Health',
     icon: '❤️',
-    color: '#F472B6',
-    bgColor: '#F472B61A',
+    color: '#2563EB',
+    bgColor: '#DBEAFE',
     description: 'How oral health connects to overall wellness',
     modules: [
       {

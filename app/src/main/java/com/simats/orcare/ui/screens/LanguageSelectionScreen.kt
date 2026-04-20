@@ -152,10 +152,7 @@ fun LanguageSelectionScreen(navController: NavController) {
                             selectedLanguage?.let {
                                 scope.launch {
                                     userPreferences.saveLanguage(it)
-                                    val token = userPreferences.authToken.first()
-                                    val destination = if (token != null) "home" else "sign_in"
-                                    
-                                    navController.navigate(destination) {
+                                    navController.navigate("sign_in") {
                                         popUpTo("language_selection") { inclusive = true }
                                     }
                                 }

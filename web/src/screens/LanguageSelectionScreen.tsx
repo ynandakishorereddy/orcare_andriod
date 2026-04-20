@@ -69,7 +69,7 @@ export default function LanguageSelectionScreen({ navigation }: Props) {
       <View style={styles.footer}>
         <TouchableOpacity
           style={[styles.continueBtn, !language && styles.continueBtnDisabled]}
-          onPress={() => navigation.navigate('Onboarding')}
+          onPress={() => navigation.navigate('SignIn')}
         >
           <Text style={styles.continueBtnText}>Continue →</Text>
         </TouchableOpacity>
@@ -182,3 +182,4 @@ const styles = StyleSheet.create({
   continueBtnText: { color: Colors.textInverse, fontSize: 16, fontWeight: '800' },
   footerNote: { fontSize: 12, color: Colors.textMuted, textAlign: 'center' },
 });
+

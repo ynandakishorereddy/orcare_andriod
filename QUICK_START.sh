@@ -1,0 +1,112 @@
+#!/bin/bash
+# ORCare Full Stack Quick Start Commands
+# Run these commands in order to get everything working
+
+echo "═══════════════════════════════════════════════════════════"
+echo "🚀 ORCare Full Stack Quick Start"
+echo "═══════════════════════════════════════════════════════════"
+
+# ✅ STEP 1: Backend Setup
+echo ""
+echo "📦 STEP 1: Backend Installation"
+echo "-------------------------------------------"
+echo "Run this command:"
+echo "cd backend && npm install"
+echo ""
+read -p "Press Enter after npm install completes..."
+
+# ✅ STEP 2: Get Supabase Credentials
+echo ""
+echo "🔑 STEP 2: Get Supabase Credentials"
+echo "-------------------------------------------"
+echo "You MUST do this:"
+echo "1. Go to https://supabase.com"
+echo "2. Create a new project"
+echo "3. Go to Settings → API"
+echo "4. Copy SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY"
+echo ""
+read -p "Press Enter once you have your Supabase credentials..."
+
+# ✅ STEP 3: Update .env
+echo ""
+echo "📝 STEP 3: Update backend/.env"
+echo "-------------------------------------------"
+echo "Edit backend/.env and replace:"
+echo "  SUPABASE_URL=your-project-id.supabase.co"
+echo "  SUPABASE_SERVICE_ROLE_KEY=your-actual-key"
+echo ""
+read -p "Press Enter after updating backend/.env..."
+
+# ✅ STEP 4: Create Database Schema
+echo ""
+echo "🗄️  STEP 4: Create Database Schema in Supabase"
+echo "-------------------------------------------"
+echo "1. Go to your Supabase project → SQL Editor"
+echo "2. Click 'New query'"
+echo "3. Paste content from: backend/migrations/001_create_tables.sql"
+echo "4. Click 'Run'"
+echo ""
+read -p "Press Enter after schema creation..."
+
+# ✅ STEP 5: Test Backend
+echo ""
+echo "🧪 STEP 5: Test Backend Server"
+echo "-------------------------------------------"
+echo "Run this command in a new terminal:"
+echo "cd backend && npm run dev"
+echo ""
+echo "Expected output:"
+echo "✅ Supabase PostgreSQL Connected Successfully!"
+echo ""
+read -p "Press Enter after backend starts successfully..."
+
+# ✅ STEP 6: Test Endpoints
+echo ""
+echo "🔗 STEP 6: Test API Endpoints"
+echo "-------------------------------------------"
+echo ""
+echo "Test connection:"
+curl -s http://localhost:3000 || echo "❌ Backend not responding"
+echo ""
+echo ""
+echo "Test POST /api/auth/register:"
+echo "curl -X POST http://localhost:3000/api/auth/register \\"
+echo "  -H 'Content-Type: application/json' \\"
+echo "  -d '{\"name\":\"Test\",\"email\":\"test@example.com\",\"password\":\"Test@123\",\"age\":25,\"gender\":\"male\",\"language\":\"en\"}'"
+echo ""
+
+# ✅ STEP 7: Web App
+echo ""
+echo "💻 STEP 7: Start Web App"
+echo "-------------------------------------------"
+echo "In a new terminal, run:"
+echo "cd web && npm start"
+echo ""
+echo "Then press 'w' for web browser or 'i' for iOS/Android"
+echo ""
+
+# ✅ STEP 8: Android App
+echo ""
+echo "📱 STEP 8: Update & Start Android App"
+echo "-------------------------------------------"
+echo "⚠️  IMPORTANT: Update the Android backend URL"
+echo "Edit: app/src/main/java/com/simats/orcare/data/api/RetrofitClient.kt"
+echo ""
+echo "For testing on SAME PC (emulator):"
+echo "  private const val BASE_URL = \"http://10.0.2.2:3000/\""
+echo ""
+echo "For physical device on SAME WiFi:"
+echo "  private const val BASE_URL = \"http://192.168.1.X:3000/\""
+echo "  (Replace X with your PC's actual IP address)"
+echo ""
+
+echo ""
+echo "═══════════════════════════════════════════════════════════"
+echo "✅ All Setup Steps Completed!"
+echo "═══════════════════════════════════════════════════════════"
+echo ""
+echo "Next: Run both backend and web app simultaneously"
+echo "Commands:"
+echo "  Terminal 1: cd backend && npm run dev"
+echo "  Terminal 2: cd web && npm start"
+echo ""

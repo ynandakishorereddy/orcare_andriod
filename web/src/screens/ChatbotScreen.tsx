@@ -51,17 +51,17 @@ export default function ChatbotScreen({ navigation: navProp, route }: any) {
       <View style={styles.header}>
         {canGoBack ? (
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+            <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
           </TouchableOpacity>
         ) : (
           <View style={styles.headerLogo}>
-            <Wand2 size={20} color={Colors.textInverse} strokeWidth={2} />
+            <Wand2 size={20} color={Colors.textInverse} strokeWidth={1.5} />
           </View>
         )}
 
         <View style={styles.aiInfo}>
           <View style={styles.aiAvatarBox}>
-            <Bot size={20} color={Colors.textInverse} strokeWidth={2} />
+            <Bot size={20} color={Colors.textInverse} strokeWidth={1.5} />
             <View style={styles.onlineDot} />
           </View>
           <View>
@@ -71,7 +71,7 @@ export default function ChatbotScreen({ navigation: navProp, route }: any) {
         </View>
 
         <TouchableOpacity style={styles.newChatBtn} onPress={startNewSession}>
-          <Plus size={14} color={Colors.primary} strokeWidth={2.5} />
+          <Plus size={14} color={Colors.primary} strokeWidth={1.5} />
           <Text style={styles.newChatText}>New</Text>
         </TouchableOpacity>
       </View>
@@ -87,7 +87,7 @@ export default function ChatbotScreen({ navigation: navProp, route }: any) {
           <View style={[styles.bubbleRow, item.isFromUser && styles.bubbleRowUser]}>
             {!item.isFromUser && (
               <View style={styles.aiBubbleAvatar}>
-                <Bot size={16} color={Colors.textInverse} strokeWidth={2} />
+                <Bot size={16} color={Colors.textInverse} strokeWidth={1.5} />
               </View>
             )}
             <View style={[styles.bubble, item.isFromUser ? styles.userBubble : styles.aiBubble]}>
@@ -104,7 +104,7 @@ export default function ChatbotScreen({ navigation: navProp, route }: any) {
           isTyping ? (
             <View style={styles.bubbleRow}>
               <View style={styles.aiBubbleAvatar}>
-                <Bot size={16} color={Colors.textInverse} strokeWidth={2} />
+                <Bot size={16} color={Colors.textInverse} strokeWidth={1.5} />
               </View>
               <View style={[styles.bubble, styles.aiBubble, styles.typingBubble]}>
                 <ActivityIndicator size="small" color={Colors.primary} />
@@ -119,7 +119,7 @@ export default function ChatbotScreen({ navigation: navProp, route }: any) {
       {messages.length <= 1 && (
         <View style={styles.suggestions}>
           <View style={styles.suggestHeader}>
-            <Wand2 size={12} color={Colors.primary} strokeWidth={2} />
+            <Wand2 size={12} color={Colors.primary} strokeWidth={1.5} />
             <Text style={styles.suggestLabel}>Suggested questions</Text>
           </View>
           <View style={styles.chips}>
@@ -157,7 +157,7 @@ export default function ChatbotScreen({ navigation: navProp, route }: any) {
           onPress={handleSend}
           disabled={!input.trim() || isTyping}
         >
-          <Send size={18} color={(!input.trim() || isTyping) ? Colors.textMuted : Colors.textInverse} strokeWidth={2} />
+          <Send size={18} color={(!input.trim() || isTyping) ? Colors.textMuted : Colors.textInverse} strokeWidth={1.5} />
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   },
   newChatText: { color: Colors.primary, fontSize: 12, fontWeight: '700' },
 
-  messageList: { padding: 16, gap: 16, paddingBottom: 8 },
+  messageList: { padding: 16, gap: 16, paddingBottom: 100 },
 
   bubbleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   bubbleRowUser: { flexDirection: 'row-reverse' },
@@ -301,6 +301,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
+    paddingBottom: 80, // Clearance for global bottom tabs
   },
   inputBarFocused: {
     borderTopColor: Colors.primary,
@@ -335,3 +336,4 @@ const styles = StyleSheet.create({
   },
   sendIcon: { color: Colors.textInverse, fontSize: 18, fontWeight: '300' },
 });
+

@@ -61,7 +61,7 @@ export default function PrivacyPolicyScreen({ navigation }: Props) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
         </TouchableOpacity>
         <View style={styles.headerText}>
           <Text style={styles.title}>Privacy Policy</Text>
@@ -77,7 +77,7 @@ export default function PrivacyPolicyScreen({ navigation }: Props) {
         <View style={styles.hero}>
           <View style={styles.heroIconRing}>
             <View style={styles.heroIconBox}>
-              <Shield size={34} color={Colors.textInverse} strokeWidth={1.75} />
+              <Shield size={34} color={Colors.textInverse} strokeWidth={1.5} />
             </View>
           </View>
           <Text style={styles.heroTitle}>Your Privacy Matters</Text>
@@ -198,3 +198,4 @@ const styles = StyleSheet.create({
   footerNote: { alignItems: 'center', paddingTop: 8 },
   footerText: { fontSize: 11, color: Colors.textMuted, textAlign: 'center' },
 });
+

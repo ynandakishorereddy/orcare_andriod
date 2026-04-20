@@ -76,7 +76,7 @@ export default function PrivacySecurityScreen({ navigation }: Props) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
         </TouchableOpacity>
         <View style={styles.headerText}>
           <Text style={styles.title}>Privacy & Security</Text>
@@ -88,7 +88,7 @@ export default function PrivacySecurityScreen({ navigation }: Props) {
         {/* Status Banner */}
         <View style={styles.statusBanner}>
           <View style={styles.statusIcon}>
-            <Shield size={22} color={Colors.accent} strokeWidth={2} />
+            <Shield size={22} color={Colors.accent} strokeWidth={1.5} />
           </View>
           <View style={styles.statusText}>
             <Text style={styles.statusTitle}>Account Secured</Text>
@@ -110,13 +110,13 @@ export default function PrivacySecurityScreen({ navigation }: Props) {
               activeOpacity={0.7}
             >
               <View style={[styles.menuIconBox, { backgroundColor: item.bgColor }]}>
-                <item.Icon size={20} color={item.color} strokeWidth={2} />
+                <item.Icon size={20} color={item.color} strokeWidth={1.5} />
               </View>
               <View style={styles.menuText}>
                 <Text style={[styles.menuLabel, { color: item.color }]}>{item.label}</Text>
                 <Text style={styles.menuSub}>{item.sub}</Text>
               </View>
-              <ChevronRight size={18} color={Colors.textMuted} strokeWidth={2} />
+              <ChevronRight size={18} color={Colors.textMuted} strokeWidth={1.5} />
             </TouchableOpacity>
           ))}
         </View>
@@ -132,13 +132,13 @@ export default function PrivacySecurityScreen({ navigation }: Props) {
               activeOpacity={0.7}
             >
               <View style={[styles.menuIconBox, { backgroundColor: item.bgColor }]}>
-                <item.Icon size={20} color={item.color} strokeWidth={2} />
+                <item.Icon size={20} color={item.color} strokeWidth={1.5} />
               </View>
               <View style={styles.menuText}>
                 <Text style={styles.menuLabel}>{item.label}</Text>
                 <Text style={styles.menuSub}>{item.sub}</Text>
               </View>
-              <ChevronRight size={18} color={Colors.textMuted} strokeWidth={2} />
+              <ChevronRight size={18} color={Colors.textMuted} strokeWidth={1.5} />
             </TouchableOpacity>
           ))}
         </View>
@@ -168,7 +168,7 @@ export default function PrivacySecurityScreen({ navigation }: Props) {
             </Text>
           </View>
           <TouchableOpacity style={styles.dangerBtn} onPress={handleDeleteAccount}>
-            <Trash2 size={16} color={Colors.rose} strokeWidth={2} />
+            <Trash2 size={16} color={Colors.rose} strokeWidth={1.5} />
             <Text style={styles.dangerBtnText}>Delete Account</Text>
           </TouchableOpacity>
         </View>
@@ -303,3 +303,4 @@ const styles = StyleSheet.create({
   },
   dangerBtnText: { color: Colors.rose, fontSize: 14, fontWeight: '700', marginLeft: 6 },
 });
+

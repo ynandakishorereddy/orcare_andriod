@@ -25,7 +25,7 @@ export default function ModuleDetailScreen({ navigation, route }: Props) {
     return (
       <View style={styles.container}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
         </TouchableOpacity>
         <View style={styles.emptyState}>
           <Text style={styles.emptyEmoji}>📖</Text>
@@ -129,7 +129,7 @@ export default function ModuleDetailScreen({ navigation, route }: Props) {
             style={[styles.backBtn, { backgroundColor: category.color + '20' }]}
             onPress={() => navigation.goBack()}
           >
-            <ArrowLeft size={20} color={category.color} strokeWidth={2.5} />
+            <ArrowLeft size={20} color={category.color} strokeWidth={1.5} />
           </TouchableOpacity>
 
           <View style={styles.headerInfo}>
@@ -232,7 +232,7 @@ export default function ModuleDetailScreen({ navigation, route }: Props) {
           style={[styles.backBtn, { backgroundColor: category.color + '20' }]}
           onPress={() => navigation.goBack()}
         >
-          <ArrowLeft size={20} color={category.color} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={category.color} strokeWidth={1.5} />
         </TouchableOpacity>
 
         <View style={styles.headerInfo}>
@@ -510,3 +510,4 @@ const styles = StyleSheet.create({
   emptyEmoji: { fontSize: 56 },
   emptyText: { fontSize: 16, color: Colors.textSecondary },
 });
+

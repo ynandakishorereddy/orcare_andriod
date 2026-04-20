@@ -20,11 +20,7 @@ fun AppNavigation(
     NavHost(
         navController = navController,
         startDestination = "splash",
-        modifier = modifier,
-        enterTransition = { fadeIn(animationSpec = tween(500)) },
-        exitTransition = { fadeOut(animationSpec = tween(500)) },
-        popEnterTransition = { fadeIn(animationSpec = tween(500)) },
-        popExitTransition = { fadeOut(animationSpec = tween(500)) }
+        modifier = modifier
     ) {
         composable("splash") { SplashScreen(navController) }
         composable("language_selection") { LanguageSelectionScreen(navController) }

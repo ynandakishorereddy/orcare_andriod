@@ -19,6 +19,7 @@ interface ChatContextType {
 const ChatContext = createContext<ChatContextType | null>(null);
 
 export function ChatProvider({ children }: { children: ReactNode }) {
+  const [sessionId, setSessionId] = useState(() => `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
@@ -51,7 +52,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     const newTurn: ChatTurn = { role: 'user', parts: [{ text: trimmed }] };
 
     try {
-      const reply = await sendGeminiMessage(history, trimmed);
+      const reply = await sendGeminiMessage(history, trimmed, sessionId);
       addMessage(reply, false);
       setHistory((prev) => [
         ...prev,
@@ -63,6 +64,24 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsTyping(false);
     }
+  }
+
+  async function sendSymptomQuery(symptom: string) {
+    const query = `I am experiencing ${symptom}. What could be causing this, and what should I do?`;
+    await sendMessage(query);
+  }
+
+  function startNewSession() {
+    setSessionId(() => `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
+    setMessages([
+      {
+        id: 'welcome-' + Date.now(),
+        text: "Hello! I'm ORCare AI, your friendly oral health assistant. How can I help you today?",
+        isFromUser: false,
+        timestamp: new Date(),
+      },
+    ]);
+    setHistory([]);
   }
 
   async function sendSymptomQuery(symptom: string) {

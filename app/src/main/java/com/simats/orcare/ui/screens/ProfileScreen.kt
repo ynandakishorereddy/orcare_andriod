@@ -70,28 +70,11 @@ fun ProfileScreen(navController: NavController) {
     LaunchedEffect(Unit) { delay(100); showContent = true }
 
     GradientBackground {
-        ORCareScaffold(
+        Scaffold(
             topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = strings.profile,
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
-                            )
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "Back",
-                                tint = TextPrimary
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                ORCareTopAppBar(
+                    title = strings.profile,
+                    onBackClick = { navController.popBackStack() }
                 )
             },
             containerColor = Color.Transparent
@@ -102,8 +85,8 @@ fun ProfileScreen(navController: NavController) {
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // User Profile Card — stagger 0
                 AnimatedVisibility(
@@ -118,7 +101,7 @@ fun ProfileScreen(navController: NavController) {
                     ) {
                         Row(
                             modifier = Modifier
-                                .padding(24.dp)
+                                .padding(16.dp)
                                 .fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -126,9 +109,9 @@ fun ProfileScreen(navController: NavController) {
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                                 Box(
                                     modifier = Modifier
-                                        .size(80.dp)
+                                        .size(64.dp)
                                         .background(PrimaryOrange.copy(alpha = 0.1f), CircleShape)
-                                        .padding(4.dp)
+                                        .padding(2.dp)
                                 ) {
                                     Surface(
                                         modifier = Modifier.fillMaxSize(),
@@ -157,11 +140,11 @@ fun ProfileScreen(navController: NavController) {
                                         }
                                     }
                                 }
-                                Spacer(modifier = Modifier.width(20.dp))
+                                Spacer(modifier = Modifier.width(16.dp))
                                 Column {
                                     AutoSizeText(
-                                        text = "${strings.hello}, $userName!",
-                                        style = MaterialTheme.typography.headlineSmall.copy(
+                                        text = userName,
+                                        style = MaterialTheme.typography.titleLarge.copy(
                                             fontWeight = FontWeight.ExtraBold,
                                             color = TextPrimary,
                                             letterSpacing = (-0.5).sp
@@ -171,25 +154,18 @@ fun ProfileScreen(navController: NavController) {
                                     if (district.isNotBlank() || state.isNotBlank()) {
                                         Text(
                                             text = listOf(district, state).filter { it.isNotBlank() }.joinToString(", "),
-                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                            style = MaterialTheme.typography.labelMedium.copy(
                                                 color = TextSecondary,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         )
                                     }
-                                    Text(
-                                        text = strings.members,
-                                        style = MaterialTheme.typography.labelMedium.copy(
-                                            color = PrimaryOrange.copy(alpha = 0.7f),
-                                            fontWeight = FontWeight.ExtraBold
-                                        )
-                                    )
                                 }
                             }
                             
                             Surface(
                                 onClick = { navController.navigate("edit_profile") },
-                                modifier = Modifier.size(44.dp),
+                                modifier = Modifier.size(36.dp),
                                 shape = CircleShape,
                                 color = Color.White.copy(alpha = 0.5f),
                                 border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
@@ -199,7 +175,7 @@ fun ProfileScreen(navController: NavController) {
                                         imageVector = Icons.Rounded.Edit,
                                         contentDescription = "Edit Profile",
                                         tint = TextPrimary,
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(16.dp)
                                     )
                                 }
                             }
@@ -236,18 +212,18 @@ fun ProfileScreen(navController: NavController) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = strings.settings,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontWeight = FontWeight.ExtraBold,
                                 color = TextMuted
                             ),
-                            modifier = Modifier.padding(top = 8.dp)
+                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
                         )
 
                         ORCareGlassCard(
-                            shape = RoundedCornerShape(32.dp),
+                            shape = RoundedCornerShape(24.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Column(modifier = Modifier.padding(8.dp)) {
+                            Column(modifier = Modifier.padding(4.dp)) {
                                 SettingsRowItem(
                                     icon = Icons.Rounded.Notifications,
                                     iconColor = PrimaryOrange,
@@ -255,22 +231,10 @@ fun ProfileScreen(navController: NavController) {
                                     onClick = { navController.navigate("reminders") }
                                 )
                                 SettingsRowItem(
-                                    icon = Icons.Rounded.Shield,
-                                    iconColor = PrimaryOrange,
-                                    title = "Privacy & Security",
-                                    onClick = { navController.navigate("privacy_security") }
-                                )
-                                SettingsRowItem(
                                     icon = Icons.Rounded.Description,
                                     iconColor = PrimaryOrange,
                                     title = strings.privacyPolicy,
                                     onClick = { navController.navigate("privacy_policy") }
-                                )
-                                SettingsRowItem(
-                                    icon = Icons.Rounded.HelpOutline,
-                                    iconColor = PrimaryOrange,
-                                    title = "Help & Feedback",
-                                    onClick = { navController.navigate("help_feedback") }
                                 )
                                 SettingsRowItem(
                                     icon = Icons.Rounded.DeleteForever,
@@ -302,13 +266,13 @@ fun ProfileScreen(navController: NavController) {
                                 popUpTo(0) { inclusive = true }
                             }
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
                         containerColor = TextMuted.copy(alpha = 0.1f),
                         contentColor = TextPrimary
                     )
                 }
                 
-                Spacer(modifier = Modifier.height(120.dp))
+                Spacer(modifier = Modifier.height(100.dp))
             }
         }
     }
@@ -325,11 +289,11 @@ fun SettingsSectionItem(
 ) {
     ORCareGlassCard(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
-        shape = RoundedCornerShape(24.dp)
+        shape = RoundedCornerShape(20.dp)
     ) {
         Row(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(12.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -337,25 +301,24 @@ fun SettingsSectionItem(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(52.dp)
-                        .background(iconColor.copy(alpha = 0.1f), RoundedCornerShape(14.dp)),
+                        .size(44.dp)
+                        .background(iconColor.copy(alpha = 0.1f), RoundedCornerShape(12.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         tint = iconColor,
-                        modifier = Modifier.size(26.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyLarge.copy(
+                        style = MaterialTheme.typography.bodyMedium.copy(
                             fontWeight = FontWeight.Bold,
-                            color = TextPrimary,
-                            letterSpacing = 0.5.sp
+                            color = TextPrimary
                         )
                     )
                     if (subtitle != null) {
@@ -372,8 +335,8 @@ fun SettingsSectionItem(
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
-                tint = TextPrimary.copy(alpha = 0.3f),
-                modifier = Modifier.size(24.dp)
+                tint = TextPrimary.copy(alpha = 0.2f),
+                modifier = Modifier.size(20.dp)
             )
         }
     }
@@ -394,14 +357,14 @@ fun SettingsRowItem(
     ) {
         Row(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(12.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier.size(36.dp),
                     shape = RoundedCornerShape(8.dp),
                     color = iconColor.copy(alpha = 0.1f)
                 ) {
@@ -410,7 +373,7 @@ fun SettingsRowItem(
                             imageVector = icon,
                             contentDescription = null,
                             tint = iconColor,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }

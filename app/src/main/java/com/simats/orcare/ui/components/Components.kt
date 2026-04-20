@@ -84,18 +84,24 @@ fun AnimatedAuthBackground(
             modifier = Modifier
                 .size(400.dp)
                 .offset(x = 250.dp + xOffset1, y = (-100).dp + yOffset1)
-                .blur(80.dp)
-                .alpha(0.12f)
-                .background(PrimaryOrange, CircleShape)
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(PrimaryOrange.copy(alpha = 0.12f), Color.Transparent)
+                    ),
+                    shape = CircleShape
+                )
         )
 
         Box(
             modifier = Modifier
                 .size(350.dp)
                 .offset(x = (-150).dp + xOffset2, y = 400.dp + yOffset2)
-                .blur(100.dp)
-                .alpha(0.1f)
-                .background(AccentMint, CircleShape)
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(AccentMint.copy(alpha = 0.1f), Color.Transparent)
+                    ),
+                    shape = CircleShape
+                )
         )
 
         content()
@@ -187,6 +193,7 @@ fun ORCareGlassCard(
     elevation: Dp = 15.dp,
     shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(24.dp),
     border: BorderStroke? = null,
+    containerColor: Color? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     val combinedModifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier
@@ -200,7 +207,7 @@ fun ORCareGlassCard(
                 spotColor = Color.Black.copy(alpha = 0.05f)
             ),
         shape = shape,
-        color = Color.White.copy(alpha = 0.7f),
+        color = containerColor ?: Color.White.copy(alpha = 0.7f),
         border = border ?: BorderStroke(1.dp, Color.White.copy(alpha = 0.5f))
     ) {
         Box(
@@ -227,6 +234,7 @@ fun ORCareButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
     isLoading: Boolean = false,
     enabled: Boolean = true,
     isSecondary: Boolean = false,
@@ -272,14 +280,28 @@ fun ORCareButton(
                     strokeWidth = 2.5.dp
                 )
             } else {
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        color = finalContentColor,
-                        letterSpacing = 0.5.sp
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    if (icon != null) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = finalContentColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            color = finalContentColor,
+                            letterSpacing = 0.5.sp
+                        )
                     )
-                )
+                }
             }
         }
     }
@@ -504,8 +526,8 @@ fun ORCareBottomNavigation(
     initialSelectedTab: Int = 0,
     modifier: Modifier = Modifier
 ) {
-    val strings = LocalORCareStrings.current
     var selectedTab by remember { mutableIntStateOf(initialSelectedTab) }
+    val strings = LocalORCareStrings.current
     
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -518,35 +540,38 @@ fun ORCareBottomNavigation(
             "oral_disease" -> selectedTab = 3
             "profile" -> selectedTab = 4
         }
-        if (currentRoute?.startsWith("chatbot/") == true) selectedTab = 1
+        if (currentRoute?.startsWith("chatbot") == true) selectedTab = 1
     }
 
-    ORCareGlassCard(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(84.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .height(72.dp)
+            .padding(horizontal = 24.dp, vertical = 8.dp),
         shape = CircleShape,
-        elevation = 0.dp
+        color = Color.White.copy(alpha = 0.9f),
+        shadowElevation = 8.dp,
+        tonalElevation = 0.dp,
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.5f))
     ) {
         Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            BottomNavItem(Icons.Outlined.Home, Icons.Filled.Home, strings.navHome, selectedTab == 0) { 
+            BottomNavItem(Icons.Default.Home, Icons.Filled.Home, strings.navHome, selectedTab == 0) { 
                 navController.navigate("home") { popUpTo("home") { inclusive = true } }
             }
-            BottomNavItem(Icons.AutoMirrored.Outlined.Chat, Icons.AutoMirrored.Filled.Chat, strings.navChatbot, selectedTab == 1) { 
-                navController.navigate("chatbot/Start") { popUpTo("home") }
+            BottomNavItem(Icons.AutoMirrored.Filled.Chat, Icons.AutoMirrored.Filled.Chat, strings.navChatbot, selectedTab == 1) { 
+                navController.navigate("chatbot") { popUpTo("home") }
             }
-            BottomNavItem(Icons.Outlined.School, Icons.Filled.School, strings.navEducation, selectedTab == 2) { 
+            BottomNavItem(Icons.Default.School, Icons.Filled.School, strings.navEducation, selectedTab == 2) { 
                 navController.navigate("learning_center") { popUpTo("home") }
             }
-            BottomNavItem(Icons.Outlined.Coronavirus, Icons.Filled.Coronavirus, "Disease", selectedTab == 3) { 
+            BottomNavItem(Icons.Default.Coronavirus, Icons.Filled.Coronavirus, "Disease", selectedTab == 3) { 
                 navController.navigate("oral_disease") { popUpTo("home") }
             }
-            BottomNavItem(Icons.Outlined.Person, Icons.Filled.Person, strings.navProfile, selectedTab == 4) { 
+            BottomNavItem(Icons.Default.Person, Icons.Filled.Person, strings.navProfile, selectedTab == 4) { 
                 navController.navigate("profile") { popUpTo("home") }
             }
         }
@@ -562,18 +587,24 @@ fun BottomNavItem(
     isSelected: Boolean,
     onSelect: () -> Unit
 ) {
+    val animatedScale by animateFloatAsState(if (isSelected) 1.2f else 1f, label = "scale")
+    val animatedColor by animateColorAsState(if (isSelected) PrimaryOrange else TextSecondary, label = "color")
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clickable(
-            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-            indication = null
-        ) { onSelect() }
+        modifier = Modifier
+            .clip(CircleShape)
+            .clickable(
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = null
+            ) { onSelect() }
+            .padding(8.dp)
     ) {
         Icon(
             imageVector = if (isSelected) filledIcon else outlineIcon,
             contentDescription = label,
-            tint = if (isSelected) PrimaryOrange else TextSecondary,
-            modifier = Modifier.size(26.dp)
+            tint = animatedColor,
+            modifier = Modifier.size(24.dp).scale(animatedScale)
         )
         
         Spacer(modifier = Modifier.height(4.dp))
@@ -585,55 +616,96 @@ fun BottomNavItem(
         ) {
             Box(
                 modifier = Modifier
-                    .size(6.dp)
+                    .size(4.dp)
                     .background(PrimaryOrange, CircleShape)
             )
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ORCareTopAppBar(
+    title: String,
+    onBackClick: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
+    TopAppBar(
+        title = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.ExtraBold,
+                    color = TextPrimary,
+                    letterSpacing = (-0.5).sp
+                )
+            )
+        },
+        navigationIcon = {
+            if (onBackClick != null) {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = TextPrimary
+                    )
+                }
+            }
+        },
+        actions = actions,
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent
+        )
+    )
+}
+
 @Composable
 fun CompactSymptomCard(symptom: Symptom, onClick: () -> Unit) {
-    ORCareGlassCard(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .height(115.dp)
-            .clickable { onClick() }
+            .height(140.dp)
+            .padding(4.dp)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(28.dp),
+        color = Color(0xFFF3F4F6),
+        shadowElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(8.dp),
+                .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .background(
-                        color = PrimaryOrange.copy(alpha = 0.08f),
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
+            Surface(
+                modifier = Modifier.size(64.dp),
+                shape = CircleShape,
+                color = Color.White,
+                shadowElevation = 2.dp
             ) {
-                Text(
-                    text = symptom.icon,
-                    fontSize = 30.sp
-                )
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = symptom.icon,
+                        fontSize = 34.sp
+                    )
+                }
             }
             
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
             
             Text(
                 text = symptom.title,
-                style = MaterialTheme.typography.labelMedium.copy(
+                style = MaterialTheme.typography.labelLarge.copy(
                     fontWeight = FontWeight.ExtraBold,
                     color = TextPrimary,
-                    fontSize = 13.sp,
-                    letterSpacing = (-0.5).sp
+                    fontSize = 14.sp,
+                    letterSpacing = (-0.3).sp
                 ),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                maxLines = 1,
+                lineHeight = 16.sp,
+                maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
         }
@@ -641,33 +713,64 @@ fun CompactSymptomCard(symptom: Symptom, onClick: () -> Unit) {
 }
 
 @Composable
-fun TipOfTheDayCard(tip: String) {
-    ORCareCard(
+fun TipOfTheDayCard(tip: com.simats.orcare.data.Tip) {
+    ORCareGlassCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        accentColor = PrimaryOrange,
-        containerColor = SurfaceWhite
+            .padding(vertical = 4.dp),
+        shape = RoundedCornerShape(20.dp),
+        elevation = 4.dp
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "Tip of the Day",
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.ExtraBold,
-                    color = PrimaryOrange
+            // Large Icon
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .background(PrimaryOrange.copy(alpha = 0.1f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = tip.icon,
+                    contentDescription = null,
+                    tint = PrimaryOrange,
+                    modifier = Modifier.size(42.dp)
                 )
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = tip,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = TextPrimary
+            }
+            
+            Spacer(modifier = Modifier.width(20.dp))
+            
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Tip of the Day",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        color = PrimaryOrange,
+                        letterSpacing = 1.sp
+                    )
                 )
-            )
+                Text(
+                    text = tip.title,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = tip.description,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = TextSecondary,
+                        lineHeight = 18.sp
+                    ),
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

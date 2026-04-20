@@ -52,14 +52,14 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
       >
         {/* Back */}
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
         </TouchableOpacity>
 
         {/* Hero */}
         <View style={styles.hero}>
           <View style={styles.iconRing}>
             <View style={styles.iconBox}>
-              <Lock size={40} color={Colors.textInverse} strokeWidth={1.75} />
+              <Lock size={40} color={Colors.textInverse} strokeWidth={1.5} />
             </View>
           </View>
           <Text style={styles.title}>Forgot Password?</Text>
@@ -73,7 +73,7 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Email Address</Text>
             <View style={[styles.inputWrap, focused && styles.inputWrapFocused]}>
-              <Mail size={16} color={Colors.textMuted} strokeWidth={1.75} />
+              <Mail size={16} color={Colors.textMuted} strokeWidth={1.5} />
               <TextInput
                 style={styles.input}
                 placeholder="you@example.com"
@@ -101,7 +101,7 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
           </TouchableOpacity>
 
           <View style={styles.infoBox}>
-            <Info size={16} color={Colors.primary} strokeWidth={2} />
+            <Info size={16} color={Colors.primary} strokeWidth={1.5} />
             <Text style={styles.infoText}>
               Check your spam folder if you don't see the email within a few minutes.
             </Text>
@@ -231,3 +231,4 @@ const styles = StyleSheet.create({
   backLink: { alignItems: 'center' },
   backLinkText: { color: Colors.primary, fontSize: 14, fontWeight: '700' },
 });
+

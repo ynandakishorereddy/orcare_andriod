@@ -21,6 +21,7 @@ interface AuthContextType {
   token: string | null;
   isLoading: boolean;
   language: string;
+  onboardingCompleted: boolean;
   loginState: { status: AuthState; message: string };
   registerState: { status: AuthState; message: string };
   otpState: { status: AuthState; message: string };
@@ -39,6 +40,7 @@ interface AuthContextType {
   confirmDeleteAccount: (email: string, otp: string) => Promise<void>;
   deleteAccountState: { status: AuthState; message: string };
   setLanguage: (lang: string) => Promise<void>;
+  completeOnboarding: () => Promise<void>;
   resetStates: () => void;
 }
 
@@ -49,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [language, setLang] = useState('English');
+  const [onboardingCompleted, setOnboardingCompleted] = useState(false);
 
   const [loginState, setLoginState] = useState<{ status: AuthState; message: string }>({ status: 'idle', message: '' });
   const [registerState, setRegisterState] = useState<{ status: AuthState; message: string }>({ status: 'idle', message: '' });
@@ -64,13 +67,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const storedToken = await AsyncStorage.getItem('authToken');
         const storedUser = await AsyncStorage.getItem('user');
         const storedLang = await AsyncStorage.getItem('language');
+        const storedOnboarding = await AsyncStorage.getItem('onboardingCompleted');
         if (storedToken && storedUser) {
-          const parsedUser = JSON.parse(storedUser);
-          setToken(storedToken);
-          setUser(parsedUser);
-          apiService.setAuthToken(storedToken);
+          // As per user requirement: do not auto-login previously signed-in users on web.
+          // They must sign in explicitly every time they open.
+          // However, we still configure the api endpoint token *if needed for some reason*,
+          // but we will NOT set `user` and `token` state, throwing them back to SignIn.
+          // Actually, we should just not set any auth token to ensure complete log-out on start.
         }
         if (storedLang) setLang(storedLang);
+        if (storedOnboarding === 'true') setOnboardingCompleted(true);
       } catch {
         // ignore
       } finally {
@@ -163,11 +169,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function logout() {
-    await AsyncStorage.multiRemove(['authToken', 'user']);
+    await AsyncStorage.multiRemove(['authToken', 'user', 'onboardingCompleted']);
     apiService.setAuthToken(null);
     setToken(null);
     setUser(null);
+    setOnboardingCompleted(false);
     resetStates();
+  }
+
+  async function completeOnboarding() {
+    await AsyncStorage.setItem('onboardingCompleted', 'true');
+    setOnboardingCompleted(true);
   }
 
   async function deleteAccount() {
@@ -221,11 +233,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        user, token, isLoading, language,
+        user, token, isLoading, language, onboardingCompleted,
         loginState, registerState, otpState, forgotState, profileUpdateState,
         login, register, verifyOtp, resendOtp, forgotPassword, resetPassword,
         updateProfile, logout, deleteAccount, requestDeleteOtp, confirmDeleteAccount,
-        deleteAccountState, setLanguage, resetStates,
+        deleteAccountState, setLanguage, completeOnboarding, resetStates,
       }}
     >
       {children}

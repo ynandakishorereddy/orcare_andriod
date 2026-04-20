@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity,
-  ScrollView, ActivityIndicator, Alert,
+  ScrollView, ActivityIndicator, Alert, Platform,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ArrowLeft, User, Mail, Lock, MapPin, Map, Globe, Check } from 'lucide-react-native';
@@ -22,19 +22,40 @@ export default function EditProfileScreen({ navigation }: Props) {
   const [focusedField, setFocusedField] = useState<string | null>(null);
 
   useEffect(() => {
+    if (user) {
+      setName(user.name ?? '');
+      setDistrict(user.district ?? '');
+      setState(user.state ?? '');
+      setLang(user.language ?? 'English');
+    }
+  }, [user]);
+
+  useEffect(() => {
     if (profileUpdateState.status === 'success') {
-      Alert.alert('Success', 'Profile updated successfully!');
+      if (Platform.OS === 'web') {
+        window.alert('Profile updated successfully!');
+      } else {
+        Alert.alert('Success', 'Profile updated successfully!');
+      }
       resetStates();
       navigation.goBack();
     } else if (profileUpdateState.status === 'error') {
-      Alert.alert('Error', profileUpdateState.message);
+      if (Platform.OS === 'web') {
+        window.alert('Error: ' + profileUpdateState.message);
+      } else {
+        Alert.alert('Error', profileUpdateState.message);
+      }
       resetStates();
     }
   }, [profileUpdateState.status]);
 
   function handleSave() {
     if (!name.trim()) {
-      Alert.alert('Error', 'Name cannot be empty');
+      if (Platform.OS === 'web') {
+        window.alert('Name cannot be empty');
+      } else {
+        Alert.alert('Error', 'Name cannot be empty');
+      }
       return;
     }
     updateProfile({ name: name.trim(), language: lang, district, state });
@@ -47,7 +68,7 @@ export default function EditProfileScreen({ navigation }: Props) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={20} color={Colors.primary} strokeWidth={2.5} />
+          <ArrowLeft size={20} color={Colors.primary} strokeWidth={1.5} />
         </TouchableOpacity>
         <View style={styles.headerText}>
           <Text style={styles.title}>Edit Profile</Text>
@@ -78,7 +99,7 @@ export default function EditProfileScreen({ navigation }: Props) {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Full Name *</Text>
             <View style={[styles.inputWrap, focused('name') && styles.inputWrapFocused]}>
-              <User size={16} color={Colors.textMuted} strokeWidth={1.75} />
+              <User size={16} color={Colors.textMuted} strokeWidth={1.5} />
               <TextInput
                 style={styles.input}
                 value={name}
@@ -94,14 +115,14 @@ export default function EditProfileScreen({ navigation }: Props) {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Email Address</Text>
             <View style={[styles.inputWrap, styles.inputWrapDisabled]}>
-              <Mail size={16} color={Colors.textMuted} strokeWidth={1.75} />
+              <Mail size={16} color={Colors.textMuted} strokeWidth={1.5} />
               <TextInput
                 style={[styles.input, styles.inputDisabled]}
                 value={user?.email ?? ''}
                 editable={false}
                 placeholderTextColor={Colors.textMuted}
               />
-              <Lock size={14} color={Colors.textMuted} strokeWidth={2} />
+              <Lock size={14} color={Colors.textMuted} strokeWidth={1.5} />
             </View>
             <Text style={styles.hint}>Email address cannot be changed</Text>
           </View>
@@ -114,7 +135,7 @@ export default function EditProfileScreen({ navigation }: Props) {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>District</Text>
             <View style={[styles.inputWrap, focused('district') && styles.inputWrapFocused]}>
-              <MapPin size={16} color={Colors.textMuted} strokeWidth={1.75} />
+              <MapPin size={16} color={Colors.textMuted} strokeWidth={1.5} />
               <TextInput
                 style={styles.input}
                 value={district}
@@ -130,7 +151,7 @@ export default function EditProfileScreen({ navigation }: Props) {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>State</Text>
             <View style={[styles.inputWrap, focused('state') && styles.inputWrapFocused]}>
-              <Map size={16} color={Colors.textMuted} strokeWidth={1.75} />
+              <Map size={16} color={Colors.textMuted} strokeWidth={1.5} />
               <TextInput
                 style={styles.input}
                 value={state}
@@ -154,9 +175,9 @@ export default function EditProfileScreen({ navigation }: Props) {
                 style={[styles.chip, lang === l && styles.chipActive]}
                 onPress={() => setLang(l)}
               >
-                <Globe size={14} color={lang === l ? Colors.primary : Colors.textMuted} strokeWidth={1.75} />
+                <Globe size={14} color={lang === l ? Colors.primary : Colors.textMuted} strokeWidth={1.5} />
                 <Text style={[styles.chipText, lang === l && styles.chipTextActive]}>{l}</Text>
-                {lang === l && <Check size={12} color={Colors.primary} strokeWidth={3} />}
+                {lang === l && <Check size={12} color={Colors.primary} strokeWidth={1.5} />}
               </TouchableOpacity>
             ))}
           </View>
@@ -302,3 +323,4 @@ const styles = StyleSheet.create({
   btnDisabled: { opacity: 0.7 },
   saveBtnText: { color: Colors.textInverse, fontSize: 16, fontWeight: '800' },
 });
+
